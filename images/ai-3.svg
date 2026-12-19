@@ -1,21 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#f2f4f5"/>
-      <stop offset="1" stop-color="#dde3e6"/>
+      <stop offset="0" stop-color="#f0f3f5"/>
+      <stop offset="1" stop-color="#e4e9ed"/>
     </linearGradient>
-    <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse">
-      <path d="M80 0 L0 0 0 80" fill="none" stroke="#948f8c" stroke-width="1" opacity="0.4"/>
+    <pattern id="grid" width="90" height="90" patternUnits="userSpaceOnUse">
+      <path d="M90 0 H0 V90" fill="none" stroke="#948f8c" stroke-width="1" opacity="0.12"/>
     </pattern>
   </defs>
   <rect width="1600" height="900" fill="url(#bg)"/>
   <rect width="1600" height="900" fill="url(#grid)"/>
-  <g fill="#5a7d9a">
-    <rect x="200" y="180" width="260" height="260" opacity="0.30"/>
-    <rect x="360" y="340" width="260" height="260" opacity="0.45"/>
-    <rect x="520" y="500" width="260" height="260" opacity="0.60"/>
+
+  <!-- 电路走线（极浅花纹） -->
+  <g stroke="#404e5b" stroke-width="3" fill="none" opacity="0.14">
+    <path d="M0 160 H300 V320 H620 V180 H980 V360 H1250 V240 H1600"/>
+    <path d="M0 420 H220 V560 H540 V420 H860 V640 H1180 V500 H1600"/>
+    <path d="M0 700 H360 V560 H700 V760 H1040 V600 H1380 V780 H1600"/>
   </g>
-  <circle cx="1150" cy="450" r="200" fill="none" stroke="#404e5b" stroke-width="3" opacity="0.6"/>
-  <circle cx="1150" cy="450" r="140" fill="none" stroke="#404e5b" stroke-width="2" opacity="0.45"/>
-  <circle cx="1150" cy="450" r="80" fill="#404e5b" opacity="0.75"/>
+  <g stroke="#5a7d9a" stroke-width="2" fill="none" opacity="0.16">
+    <path d="M0 240 H260 V400 H600 V260 H940 V430 H1270 V320 H1600"/>
+    <path d="M0 520 H280 V660 H620 V500 H920 V720 H1240 V560 H1600"/>
+    <path d="M0 780 H320 V640 H660 V840 H1000 V680 H1340 V860 H1600"/>
+  </g>
+  <g fill="#404e5b" opacity="0.15">
+    <circle cx="300" cy="320" r="8"/><circle cx="620" cy="180" r="8"/><circle cx="980" cy="360" r="8"/><circle cx="1250" cy="240" r="8"/>
+    <circle cx="220" cy="560" r="8"/><circle cx="540" cy="420" r="8"/><circle cx="860" cy="640" r="8"/><circle cx="1180" cy="500" r="8"/>
+    <circle cx="360" cy="560" r="8"/><circle cx="700" cy="760" r="8"/><circle cx="1040" cy="600" r="8"/><circle cx="1380" cy="780" r="8"/>
+  </g>
+
+  <!-- 悬浮芯片模块（极浅） -->
+  <g transform="translate(1180,120) rotate(8)" opacity="0.5">
+    <rect x="-120" y="-90" width="240" height="180" fill="#5a7d9a" opacity="0.1" stroke="#404e5b" stroke-width="3"/>
+    <g fill="#404e5b" opacity="0.09">
+      <rect x="-96" y="-64" width="42" height="42"/><rect x="-32" y="-64" width="42" height="42"/><rect x="32" y="-64" width="42" height="42"/>
+      <rect x="-96" y="-4" width="42" height="42"/><rect x="-32" y="-4" width="42" height="42"/><rect x="32" y="-4" width="42" height="42"/>
+      <rect x="-96" y="56" width="42" height="42"/><rect x="-32" y="56" width="42" height="42"/><rect x="32" y="56" width="42" height="42"/>
+    </g>
+  </g>
+  <g transform="translate(260,150) rotate(-6)" opacity="0.5">
+    <rect x="-100" y="-75" width="200" height="150" fill="#5a7d9a" opacity="0.09" stroke="#404e5b" stroke-width="3"/>
+    <g fill="#404e5b" opacity="0.08">
+      <rect x="-78" y="-52" width="36" height="36"/><rect x="-18" y="-52" width="36" height="36"/><rect x="42" y="-52" width="36" height="36"/>
+      <rect x="-78" y="8" width="36" height="36"/><rect x="-18" y="8" width="36" height="36"/><rect x="42" y="8" width="36" height="36"/>
+    </g>
+  </g>
 </svg>

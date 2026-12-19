@@ -1,24 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#e9eef3"/>
-      <stop offset="1" stop-color="#cdd8e3"/>
+      <stop offset="0" stop-color="#eaf0f5"/>
+      <stop offset="1" stop-color="#dfe6ec"/>
     </linearGradient>
+    <pattern id="cells" width="34" height="34" patternUnits="userSpaceOnUse">
+      <rect width="30" height="30" x="2" y="2" fill="#5a7d9a" opacity="0.1"/>
+    </pattern>
   </defs>
   <rect width="1600" height="900" fill="url(#bg)"/>
-  <g stroke="#5a7d9a" stroke-width="2.5" fill="none" opacity="0.55">
-    <circle cx="420" cy="300" r="90"/>
-    <circle cx="640" cy="430" r="150"/>
-    <circle cx="900" cy="300" r="70"/>
-    <circle cx="1120" cy="520" r="190"/>
-    <circle cx="1320" cy="260" r="55"/>
-    <path d="M420 300 L640 430 L900 300 L1120 520 L1320 260"/>
+
+  <!-- 像素大脑：方块拼出大脑轮廓，充满参数矩阵感（无圆圈无连线） -->
+  <g fill="#5a7d9a" opacity="0.13">
+    <g id="row" transform="translate(700,200)">
+      <rect x="0" y="0" width="52" height="52"/><rect x="56" y="0" width="52" height="52"/><rect x="112" y="0" width="52" height="52"/>
+      <rect x="168" y="0" width="52" height="52"/><rect x="224" y="0" width="52" height="52"/><rect x="280" y="0" width="52" height="52"/>
+    </g>
+    <use href="#row" y="58" x="-26"/>
+    <use href="#row" y="116" x="-52"/>
+    <use href="#row" y="174" x="-78"/>
+    <use href="#row" y="232" x="-52"/>
+    <use href="#row" y="290" x="-26"/>
+    <use href="#row" y="348" x="0"/>
   </g>
-  <g fill="#404e5b">
-    <circle cx="420" cy="300" r="9"/>
-    <circle cx="640" cy="430" r="9"/>
-    <circle cx="900" cy="300" r="9"/>
-    <circle cx="1120" cy="520" r="9"/>
-    <circle cx="1320" cy="260" r="9"/>
+  <!-- 脑内深浅变化：随机加深部分方块 -->
+  <g fill="#404e5b" opacity="0.16">
+    <rect x="752" y="200" width="52" height="52"/><rect x="920" y="258" width="52" height="52"/>
+    <rect x="672" y="316" width="52" height="52"/><rect x="1000" y="374" width="52" height="52"/>
+    <rect x="812" y="432" width="52" height="52"/><rect x="596" y="374" width="52" height="52"/>
+    <rect x="868" y="316" width="52" height="52"/><rect x="728" y="490" width="52" height="52"/>
+  </g>
+  <g fill="#404e5b" opacity="0.24">
+    <rect x="840" y="258" width="52" height="52"/><rect x="724" y="258" width="52" height="52"/>
+    <rect x="932" y="432" width="52" height="52"/><rect x="648" y="432" width="52" height="52"/>
+  </g>
+
+  <!-- 两侧数据条：像素渐变列 -->
+  <g fill="#5a7d9a">
+    <rect x="300" y="260" width="26" height="26" opacity="0.14"/><rect x="300" y="292" width="26" height="26" opacity="0.2"/>
+    <rect x="300" y="324" width="26" height="26" opacity="0.11"/><rect x="300" y="356" width="26" height="26" opacity="0.18"/>
+    <rect x="300" y="388" width="26" height="26" opacity="0.1"/><rect x="300" y="420" width="26" height="26" opacity="0.16"/>
+    <rect x="300" y="452" width="26" height="26" opacity="0.12"/>
+    <rect x="1274" y="300" width="26" height="26" opacity="0.16"/><rect x="1274" y="332" width="26" height="26" opacity="0.1"/>
+    <rect x="1274" y="364" width="26" height="26" opacity="0.2"/><rect x="1274" y="396" width="26" height="26" opacity="0.13"/>
+    <rect x="1274" y="428" width="26" height="26" opacity="0.18"/><rect x="1274" y="460" width="26" height="26" opacity="0.1"/>
   </g>
 </svg>

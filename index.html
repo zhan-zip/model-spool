@@ -9,9 +9,15 @@
   <link rel="stylesheet" href="css/style.css">
   <style>
     /* 首页独有样式：颜色与间距全部引用 style.css 的 token */
+    /* 背景与 bobbin 页统一：实拍图（bg-default.jpg）优先，SVG 兜底 */
     body {
       display: block;
       padding: 0;
+      background-image: url('images/bg-default.jpg'), url('images/ai-1.svg');
+      background-repeat: no-repeat, no-repeat;
+      background-position: center, center;
+      background-size: cover, cover;
+      background-attachment: fixed, fixed;
     }
 
     .page {

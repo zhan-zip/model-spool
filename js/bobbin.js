@@ -14,27 +14,27 @@ const categories = [
     wiki: 'https://en.wikipedia.org/wiki/DeepSeek',
     models: [
       {
-        title: 'DeepSeek V2', image: 'images/ai-1.svg', date: '2024-05',
+        title: 'DeepSeek V2', image: 'images/ai-1.svg?v=2', date: '2024-05',
         desc: '首个大规模落地的 MLA + MoE 架构模型，把推理成本压低了一个数量级，被社区称为"AI 价格战"的起点。',
         specs: ['MoE 总参 236B', '激活 21B', 'MLA 注意力']
       },
       {
-        title: 'DeepSeek V3', image: 'images/ai-2.svg', date: '2024-12',
+        title: 'DeepSeek V3', image: 'images/ai-2.svg?v=2', date: '2024-12',
         desc: '671B MoE、37B 激活，以极低的训练成本在综合能力上跻身一线，开源模型首次正面比肩闭源旗舰。',
         specs: ['671B / 37B 激活', '128K 上下文', 'FP8 训练']
       },
       {
-        title: 'DeepSeek R1', image: 'images/ai-3.svg', date: '2025-01',
+        title: 'DeepSeek R1', image: 'images/ai-3.svg?v=2', date: '2025-01',
         desc: '纯强化学习驱动的推理模型，思维链公开可见，数学与代码成绩比肩 o1，MIT 协议开源震动全球社区。',
         specs: ['强化学习推理', 'MIT 开源', '思维链可见']
       },
       {
-        title: 'DeepSeek V3.1', image: 'images/ai-4.svg', date: '2025-08',
+        title: 'DeepSeek V3.1', image: 'images/ai-4.svg?v=2', date: '2025-08',
         desc: '混合推理架构：思考与非思考模式一键切换，工具调用与 Agent 能力补齐。',
         specs: ['混合推理', '128K 上下文', 'Agent 工具调用']
       },
       {
-        title: 'DeepSeek V4 Flash', image: 'images/ai-1.svg', date: '2025-12',
+        title: 'DeepSeek V4 Flash', image: 'images/ai-1.svg?v=2', date: '2025-12',
         desc: '课程示例条目：设想中的新一代轻量高速模型，用于展示本页面的信息卡交互。',
         specs: ['示例数据', '课程占位']
       }
@@ -46,22 +46,22 @@ const categories = [
     wiki: 'https://en.wikipedia.org/wiki/Claude_(language_model)',
     models: [
       {
-        title: 'Claude 3 Opus', image: 'images/ai-2.svg', date: '2024-03',
+        title: 'Claude 3 Opus', image: 'images/ai-2.svg?v=2', date: '2024-03',
         desc: 'Anthropic 旗舰，长文本理解与细腻写作在发布时是公认标杆。',
         specs: ['200K 上下文', '复杂推理', '多模态']
       },
       {
-        title: 'Claude 3.5 Sonnet', image: 'images/ai-4.svg', date: '2024-06',
+        title: 'Claude 3.5 Sonnet', image: 'images/ai-4.svg?v=2', date: '2024-06',
         desc: '性价比与编码能力跃升，Artifacts 实时预览让对话直接生成可运行的作品。',
         specs: ['200K 上下文', 'Artifacts', '编码强']
       },
       {
-        title: 'Claude 3.7 Sonnet', image: 'images/ai-1.svg', date: '2025-02',
+        title: 'Claude 3.7 Sonnet', image: 'images/ai-1.svg?v=2', date: '2025-02',
         desc: '首个混合推理 Claude：标准回答与扩展思考在同一模型内自由切换。',
         specs: ['扩展思考', '混合推理', '编码强']
       },
       {
-        title: 'Claude 4', image: 'images/ai-3.svg', date: '2025-05',
+        title: 'Claude 4', image: 'images/ai-3.svg?v=2', date: '2025-05',
         desc: '长时程智能体任务能力大幅增强，连续数小时的编程与检索不再走样。',
         specs: ['智能体编程', '长时程任务', '200K 上下文']
       }
@@ -73,22 +73,22 @@ const categories = [
     wiki: 'https://en.wikipedia.org/wiki/GPT-4',
     models: [
       {
-        title: 'GPT-3.5', image: 'images/ai-3.svg', date: '2022-11',
+        title: 'GPT-3.5', image: 'images/ai-3.svg?v=2', date: '2022-11',
         desc: 'ChatGPT 的载体，两个月一亿用户，生成式 AI 由此进入大众视野。',
         specs: ['RLHF 对话', '175B 级', '现象级出圈']
       },
       {
-        title: 'GPT-4', image: 'images/ai-1.svg', date: '2023-03',
+        title: 'GPT-4', image: 'images/ai-1.svg?v=2', date: '2023-03',
         desc: '考试级能力跃升与图像理解，此后一年仍是长青的基准模型。',
         specs: ['多模态', '32K 上下文', '专业考试级']
       },
       {
-        title: 'GPT-4o', image: 'images/ai-2.svg', date: '2024-05',
+        title: 'GPT-4o', image: 'images/ai-2.svg?v=2', date: '2024-05',
         desc: '"o" for omni：文本、语音、视觉端到端原生统一，实时语音对话首次逼近真人节奏。',
         specs: ['全模态原生', '实时语音', '端到端']
       },
       {
-        title: 'o1', image: 'images/ai-4.svg', date: '2024-09',
+        title: 'o1', image: 'images/ai-4.svg?v=2', date: '2024-09',
         desc: '推理时计算范式的开创者：思考越久，答案越准，奥赛与博士级题目大幅跃升。',
         specs: ['CoT 强化学习', '奥赛级推理', '思考时间换准确率']
       }
@@ -100,17 +100,17 @@ const categories = [
     wiki: 'https://en.wikipedia.org/wiki/Gemini_(language_model)',
     models: [
       {
-        title: 'Gemini 1.0', image: 'images/ai-4.svg', date: '2023-12',
+        title: 'Gemini 1.0', image: 'images/ai-4.svg?v=2', date: '2023-12',
         desc: '原生多模态三尺寸家族：Ultra / Pro / Nano，从数据中心到手机端一次铺开。',
         specs: ['原生多模态', '三尺寸家族']
       },
       {
-        title: 'Gemini 1.5 Pro', image: 'images/ai-2.svg', date: '2024-02',
+        title: 'Gemini 1.5 Pro', image: 'images/ai-2.svg?v=2', date: '2024-02',
         desc: '百万 token 上下文首发，一小时内视频、整库代码都能"大海捞针"。',
         specs: ['1M 上下文', 'MoE 架构', '多模态检索']
       },
       {
-        title: 'Gemini 2.0 Flash', image: 'images/ai-3.svg', date: '2024-12',
+        title: 'Gemini 2.0 Flash', image: 'images/ai-3.svg?v=2', date: '2024-12',
         desc: '代理时代的第一步：原生工具调用、实时多模态流式交互。',
         specs: ['原生工具调用', '流式多模态', 'Flash 速度']
       }
@@ -122,22 +122,22 @@ const categories = [
     wiki: 'https://en.wikipedia.org/wiki/Qwen',
     models: [
       {
-        title: 'Qwen1.5', image: 'images/ai-2.svg', date: '2024-02',
+        title: 'Qwen1.5', image: 'images/ai-2.svg?v=2', date: '2024-02',
         desc: '0.5B-110B 全尺寸矩阵一次开源，为多语言与微调生态铺路。',
         specs: ['全尺寸矩阵', '开源生态']
       },
       {
-        title: 'Qwen2', image: 'images/ai-3.svg', date: '2024-06',
+        title: 'Qwen2', image: 'images/ai-3.svg?v=2', date: '2024-06',
         desc: 'Apache 2.0 协议开源，登顶 Hugging Face 下载榜，中文基座的事实标准。',
         specs: ['Apache 2.0', '0.5B-72B', '下载榜首']
       },
       {
-        title: 'Qwen2.5', image: 'images/ai-1.svg', date: '2024-09',
+        title: 'Qwen2.5', image: 'images/ai-1.svg?v=2', date: '2024-09',
         desc: '代码与数学专项强化，Qwen2.5-Coder 成为本地编程助手的主力基座。',
         specs: ['Coder / Math 分支', '128K 上下文', '中文强']
       },
       {
-        title: 'Qwen3', image: 'images/ai-4.svg', date: '2025-04',
+        title: 'Qwen3', image: 'images/ai-4.svg?v=2', date: '2025-04',
         desc: '混合思考模式与 MoE 全家桶，思考/非思考一键切换，开源生态再扩容。',
         specs: ['MoE 家族', '混合思考', '119 种语言']
       }
@@ -149,17 +149,17 @@ const categories = [
     wiki: 'https://en.wikipedia.org/wiki/Llama_(language_model)',
     models: [
       {
-        title: 'LLaMA 2', image: 'images/ai-3.svg', date: '2023-07',
+        title: 'LLaMA 2', image: 'images/ai-3.svg?v=2', date: '2023-07',
         desc: 'Meta 开源转折点：首批可商用的开放权重基座，微调生态自此爆发。',
         specs: ['7B-70B', '可商用', '对话微调版']
       },
       {
-        title: 'LLaMA 3', image: 'images/ai-1.svg', date: '2024-04',
+        title: 'LLaMA 3', image: 'images/ai-1.svg?v=2', date: '2024-04',
         desc: '15T token 从头重训，8B 与 70B 两档性能直逼上一代旗舰。',
         specs: ['8B / 70B', '15T token', '多语言']
       },
       {
-        title: 'LLaMA 3.1', image: 'images/ai-2.svg', date: '2024-07',
+        title: 'LLaMA 3.1', image: 'images/ai-2.svg?v=2', date: '2024-07',
         desc: '405B 开放权重发布，开放阵营第一次拥有正面挑战闭源旗舰的旗舰。',
         specs: ['405B 旗舰', '128K 上下文', '开放权重']
       }

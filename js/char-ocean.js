@@ -19,7 +19,9 @@
   const FISH_CELL = 11;                  // 鱼层网格边长（px）
   const DT_STEP = 1 / 30;                // 模拟步长（30fps）
   const DT_MAX = 0.1;                    // 单帧时间上限，防切页后跳变
-  const INK = '64, 78, 91';              // 深蓝灰 --color-primary 的 RGB
+  const INK = '64, 78, 91';              // 页面文字灰蓝（用于波场/涟漪）
+  const FISH_INK = '43, 63, 82';         // 鱼身墨蓝（比页面主色深一档，与网页内容区分）
+  const FISH_EDGE = '90, 125, 154';      // 鱼轮廓描边：强调蓝
   const ACCENT = '169, 116, 86';         // 暖棕点缀（虎纹斑纹色）
 
   // 移植自 character-ocean 的字符梯度
@@ -29,7 +31,7 @@
   const EDGE_HEAVY = ':;';
   const EDGE_LIGHT = '.,`\'';
   const MARK_GLYPHS = '#%@';
-  const FISH_ALPHAS = [0.5, 0.68, 0.82, 0.92, 1.0];   // 全线加深：铅字般的墨色，深浅档差保留层次
+  const FISH_ALPHAS = [0.62, 0.76, 0.88, 0.95, 1.0];   // 全线再加深一档：铅字实墨
   const ALPHA_LEVELS = FISH_ALPHAS.length;
 
   /* ===== 画布尺寸 ===== */
@@ -123,7 +125,7 @@
   };
 
   // FLAG 分区
-  const F_NONE = 0, F_BODY = 1, F_FIN = 3, F_RIDGE = 4, F_EYE = 5, F_MARK = 6;
+  const F_NONE = 0, F_BODY = 1, F_FIN = 3, F_RIDGE = 4, F_EYE = 5, F_MARK = 6, F_EDGE = 8;
 
   /* ===== 鱼的构造 ===== */
   function makeShark(kind, len, x, y, angle, phaseSeed) {
@@ -325,6 +327,10 @@
         shade = Math.max(shade, 0.82);
       } else if (shape.eye && s > shape.eye[0] && s < shape.eye[1] && across > 0.6) {
         flag = F_EYE; shade = 0;
+      } else if (across > 0.88) {
+        // 轮廓描边：紧贴边缘一圈用强调蓝，勾出清晰外形
+        hit.flag = F_EDGE; hit.shade = 0.55;
+        return true;
       } else if (s > shape.gills[0] && s < shape.gills[1] && across > 0.58) {
         if (Math.floor(((s - shape.gills[0]) / (shape.gills[1] - shape.gills[0])) * 5) % 2 === 0) shade *= 0.45;
       } else if (s < 0.05) {
@@ -375,13 +381,14 @@
     const levels = [];
     for (let d = 0; d < DEPTH_LEVELS; d++) {
       const mul = 0.5 + d * 0.125;  // 0.5 → 1.0：整体墨深，重叠时远近仍可分
-      const ink = {}, acc = {};
+      const ink = {}, edge = {}, acc = {};
       for (const g of all) {
         if (ink[g]) continue;
-        ink[g] = FISH_ALPHAS.map(function (a) { return 'rgba(' + INK + ',' + (a * mul).toFixed(2) + ')'; });
+        ink[g] = FISH_ALPHAS.map(function (a) { return 'rgba(' + FISH_INK + ',' + (a * mul).toFixed(2) + ')'; });
+        edge[g] = FISH_ALPHAS.map(function (a) { return 'rgba(' + FISH_EDGE + ',' + (a * mul).toFixed(2) + ')'; });
         acc[g] = FISH_ALPHAS.map(function (a) { return 'rgba(' + ACCENT + ',' + (a * mul).toFixed(2) + ')'; });
       }
-      levels.push({ ink: ink, acc: acc });
+      levels.push({ ink: ink, edge: edge, acc: acc });
     }
     return levels;
   })();
@@ -425,7 +432,7 @@
         const px = gx * FISH_CELL + FISH_CELL / 2, py = gy * FISH_CELL + FISH_CELL / 2;
         if (!sampleFish(px, py, sh, time)) continue;
 
-        let glyph, alphaIdx, accent = false;
+        let glyph, alphaIdx, code = 'N';
         switch (hit.flag) {
           case F_BODY:
             glyph = SKIN_RAMP[clamp(Math.floor((1 - hit.shade) * SKIN_RAMP.length), 0, SKIN_RAMP.length - 1)];
@@ -439,6 +446,11 @@
             glyph = SKIN_RAMP[0];
             alphaIdx = 0;
             break;
+          case F_EDGE:
+            glyph = ':';
+            alphaIdx = ALPHA_LEVELS - 1;
+            code = 'E';
+            break;
           case F_FIN:
             glyph = FIN_GLYPHS[Math.min(3, Math.floor(hit.shade * 4))];
             alphaIdx = 2;
@@ -446,23 +458,23 @@
           case F_MARK:
             glyph = MARK_GLYPHS[Math.min(2, Math.floor(hit.shade * 3))];
             alphaIdx = ALPHA_LEVELS - 1;
-            accent = true;
+            code = 'A';
             break;
           default:
             glyph = EDGE_HEAVY[0];
             alphaIdx = 1;
         }
-        const key = glyph + (accent ? 'A' : 'N') + alphaIdx + depthIdx;
+        const key = glyph + code + alphaIdx + depthIdx;
         (buckets[key] || (buckets[key] = [])).push(px, py);
       }
     }
 
     for (const key in buckets) {
       const glyph = key[0];
-      const accent = key[1] === 'A';
+      const code = key[1];
       const alphaIdx = +key[2];
       const dIdx = +key[3];
-      const table = accent ? depthStyles.acc : depthStyles.ink;
+      const table = code === 'A' ? depthStyles.acc : code === 'E' ? depthStyles.edge : depthStyles.ink;
       ctx.fillStyle = table[glyph][alphaIdx];
       const cells = buckets[key];
       for (let i = 0; i < cells.length; i += 2) {
