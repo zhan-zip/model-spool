@@ -3,15 +3,19 @@
  * 功能：时间轴节点动态生成、点击缩放定位、模型列表弹窗、模型详情面板（可上/下一个切换）、
  *      悬浮模型名更换页面背景、上/下一个节点切换、URL 参数直达节点。
  * 数据来源：下方 categories 常量（课程作业为纯前端项目，模型数据写死在本地）。
- * 外链说明：link 为厂商官网，wiki 为维基百科条目，点击新窗口打开。
+ * 外链说明：links 中的 URL 均经本机浏览器逐一实测可达（国内网络环境）；
+ *           厂商官网仅保留国内可直连的（deepseek.com / chat.qwen.ai），
+ *           其余厂商统一指向百度百科词条，避免境外站点打不开报错。
  */
 
 // 六个固定节点：主流大模型厂商，models 为各厂商发布过的代表性模型
 const categories = [
   {
     name: 'DeepSeek', desc: '开源性价比之王',
-    site: 'https://www.deepseek.com/',
-    wiki: 'https://en.wikipedia.org/wiki/DeepSeek',
+    links: [
+      { label: '官方页面 ↗', url: 'https://www.deepseek.com/' },
+      { label: '百科词条 ↗', url: 'https://baike.baidu.com/item/DeepSeek' }
+    ],
     models: [
       {
         title: 'DeepSeek V2', image: 'images/ai-1.svg?v=2', date: '2024-05',
@@ -42,8 +46,9 @@ const categories = [
   },
   {
     name: 'Claude', desc: '长文本与对齐的标杆',
-    site: 'https://claude.ai/',
-    wiki: 'https://en.wikipedia.org/wiki/Claude_(language_model)',
+    links: [
+      { label: '百科词条 ↗', url: 'https://baike.baidu.com/item/Claude' }
+    ],
     models: [
       {
         title: 'Claude 3 Opus', image: 'images/ai-2.svg?v=2', date: '2024-03',
@@ -69,8 +74,10 @@ const categories = [
   },
   {
     name: 'GPT', desc: '掀开大模型时代序幕',
-    site: 'https://openai.com/',
-    wiki: 'https://en.wikipedia.org/wiki/GPT-4',
+    links: [
+      { label: '百科词条 ↗', url: 'https://baike.baidu.com/item/GPT-4' },
+      { label: 'ChatGPT 百科 ↗', url: 'https://baike.baidu.com/item/ChatGPT' }
+    ],
     models: [
       {
         title: 'GPT-3.5', image: 'images/ai-3.svg?v=2', date: '2022-11',
@@ -96,8 +103,9 @@ const categories = [
   },
   {
     name: 'Gemini', desc: '多模态的原生探索者',
-    site: 'https://gemini.google.com/',
-    wiki: 'https://en.wikipedia.org/wiki/Gemini_(language_model)',
+    links: [
+      { label: '百科词条 ↗', url: 'https://baike.baidu.com/item/Gemini' }
+    ],
     models: [
       {
         title: 'Gemini 1.0', image: 'images/ai-4.svg?v=2', date: '2023-12',
@@ -118,8 +126,10 @@ const categories = [
   },
   {
     name: 'Qwen', desc: '通义千问，深耕中文生态',
-    site: 'https://chat.qwen.ai/',
-    wiki: 'https://en.wikipedia.org/wiki/Qwen',
+    links: [
+      { label: '官方页面 ↗', url: 'https://chat.qwen.ai/' },
+      { label: '百科词条 ↗', url: 'https://baike.baidu.com/item/%E9%80%9A%E4%B9%89%E5%8D%83%E9%97%AE' }
+    ],
     models: [
       {
         title: 'Qwen1.5', image: 'images/ai-2.svg?v=2', date: '2024-02',
@@ -145,8 +155,9 @@ const categories = [
   },
   {
     name: 'LLaMA', desc: '开源社区的地基',
-    site: 'https://www.llama.com/',
-    wiki: 'https://en.wikipedia.org/wiki/Llama_(language_model)',
+    links: [
+      { label: '百科词条 ↗', url: 'https://baike.baidu.com/item/LLaMA' }
+    ],
     models: [
       {
         title: 'LLaMA 2', image: 'images/ai-3.svg?v=2', date: '2023-07',
@@ -174,8 +185,7 @@ for (const cat of categories) {
     flatModels.push({
       vendor: cat.name,
       vendorDesc: cat.desc,
-      site: cat.site,
-      wiki: cat.wiki,
+      links: cat.links,
       title: model.title,
       image: model.image,
       date: model.date,
@@ -477,8 +487,7 @@ const detailVendor = document.getElementById('detailVendor');
 const detailTitle = document.getElementById('detailTitle');
 const detailMeta = document.getElementById('detailMeta');
 const detailDesc = document.getElementById('detailDesc');
-const detailLink = document.getElementById('detailLink');
-const detailWiki = document.getElementById('detailWiki');
+const detailActions = document.getElementById('detailActions');
 const detailPos = document.getElementById('detailPos');
 const detailPrevBtn = document.getElementById('detailPrev');
 const detailNextBtn = document.getElementById('detailNext');
@@ -503,8 +512,10 @@ function openDetail(idx) {
     `<span class="chip chip-accent">${m.date}</span>` +
     m.specs.map(s => `<span class="chip">${s}</span>`).join('');
   detailDesc.textContent = m.desc;
-  detailLink.href = m.site;
-  detailWiki.href = m.wiki;
+  // 外链按钮按厂商数据动态生成（均经实测可达）
+  detailActions.innerHTML = m.links.map(l =>
+    `<a class="detail-link" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`
+  ).join('');
   detailPos.textContent = `${currentDetailIdx + 1} / ${n}`;
 
   detailOverlay.hidden = false;
