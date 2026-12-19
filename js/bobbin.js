@@ -454,19 +454,13 @@ function goNext() {
   if (nextNode) zoomToNode(nextNode, categories[currentIndex + 1]);
 }
 
-// 点击遮罩退出缩放
-zoomMask.addEventListener('click', () => {
-  if (isZoomed && !isAnimating) {
-    resetView();
-  }
-});
-
-// 保留全局点击监听：点空白处也退出缩放
+// 保留全局点击监听：点空白处退出缩放（遮罩本身已改为点击穿透）
 document.addEventListener('click', (e) => {
   const isNode = e.target.closest('.node');
   const isPopup = e.target.closest('.popup');
   const isNavBtn = e.target.closest('.nav-switch');
-  if (!isNode && !isPopup && !isNavBtn && isZoomed && !isAnimating) {
+  const isDetail = e.target.closest('.detail-overlay');
+  if (!isNode && !isPopup && !isNavBtn && !isDetail && isZoomed && !isAnimating) {
     resetView();
   }
 });

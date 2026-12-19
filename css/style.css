@@ -253,7 +253,7 @@ h1, h2, h3, h4, .serif {
 .node:hover .node-name { color: var(--color-accent); }
 .node:hover .node-line { background-color: var(--color-accent); }
 
-/* ===== 缩放退出遮罩 ===== */
+/* ===== 缩放退出遮罩：纯视觉层，点击穿透（缩放态退出由"点空白处"逻辑负责） ===== */
 .zoom-mask {
   position: fixed;
   top: 0;
@@ -263,6 +263,7 @@ h1, h2, h3, h4, .serif {
   background: transparent;
   z-index: 999;
   display: none;
+  pointer-events: none;
 }
 .zoom-mask.active { display: block; }
 
@@ -393,6 +394,10 @@ h1, h2, h3, h4, .serif {
   padding: var(--space-6);
   opacity: 0;
   transition: opacity var(--duration-normal) var(--ease-default);
+}
+/* hidden 属性强制隐藏：否则 display:flex 会覆盖 hidden 的默认 none，透明层拦截全页点击 */
+.detail-overlay[hidden] {
+  display: none;
 }
 .detail-overlay.open {
   opacity: 1;
