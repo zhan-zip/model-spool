@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模型线轴 · 大模型知识可视化</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%235a7d9a'/%3E%3Cline x1='0' y1='8' x2='16' y2='8' stroke='%23404e5b' stroke-width='2'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 首页独有样式：颜色与间距全部引用 style.css 的 token */
+    body {
+      display: block;
+      padding: 0;
+    }
+
+    .page {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: var(--space-7) var(--space-5);
+    }
+
+    /* ===== 头部 ===== */
+    .masthead {
+      background-color: rgba(255, 255, 255, var(--alpha-card));
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-lg);
+      padding: var(--space-7) var(--space-6);
+      text-align: center;
+      margin-bottom: var(--space-6);
+    }
+    .masthead h1 {
+      font-family: var(--font-heading);
+      font-size: var(--font-size-hero);
+      color: var(--color-primary);
+      letter-spacing: var(--tracking-widest);
+    }
+    .masthead .slogan {
+      color: var(--color-text-secondary);
+      letter-spacing: var(--tracking-wide);
+      margin-top: var(--space-3);
+    }
+    .masthead .enter {
+      display: inline-block;
+      margin-top: var(--space-6);
+      padding: var(--space-3) var(--space-7);
+      background-color: var(--color-soft);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: var(--font-size-md);
+      letter-spacing: var(--tracking-wider);
+      transition: background-color var(--duration-fast) var(--ease-default), transform var(--duration-fast) var(--ease-default), box-shadow var(--duration-fast) var(--ease-default);
+    }
+    .masthead .enter:hover {
+      background-color: var(--color-primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ===== 特性三卡 ===== */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+    .feature {
+      background-color: rgba(255, 255, 255, var(--alpha-card));
+      border: 1px solid var(--color-border);
+      padding: var(--space-5);
+    }
+    .feature .num {
+      font-family: var(--font-heading);
+      font-size: var(--font-size-display);
+      color: var(--color-soft);
+      line-height: 1;
+    }
+    .feature h3 {
+      font-family: var(--font-heading);
+      font-size: var(--font-size-h5);
+      color: var(--color-primary);
+      margin: var(--space-3) 0 var(--space-2);
+    }
+    .feature p {
+      font-size: var(--font-size-sm);
+      line-height: var(--leading-body);
+      color: var(--color-text);
+    }
+
+    /* ===== 使用指南 ===== */
+    .guide {
+      background-color: rgba(255, 255, 255, var(--alpha-card));
+      border: 1px solid var(--color-border);
+      padding: var(--space-6);
+      margin-bottom: var(--space-6);
+    }
+    .guide h2 {
+      font-family: var(--font-heading);
+      font-size: var(--font-size-h4);
+      color: var(--color-primary);
+      margin-bottom: var(--space-4);
+      letter-spacing: var(--tracking-wider);
+    }
+    .guide ol {
+      list-style: none;
+      counter-reset: step;
+    }
+    .guide ol li {
+      counter-increment: step;
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-3);
+      padding: var(--space-2) 0;
+      color: var(--color-text);
+      font-size: var(--font-size-md);
+    }
+    .guide ol li::before {
+      content: counter(step);
+      font-family: var(--font-heading);
+      color: var(--color-soft);
+      flex: none;
+    }
+
+    /* ===== 页脚 ===== */
+    footer {
+      text-align: center;
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-sm);
+      letter-spacing: var(--tracking-wide);
+      padding: var(--space-6) 0 var(--space-7);
+    }
+    footer .sep {
+      color: var(--color-border);
+      margin: 0 var(--space-2);
+    }
+    footer a {
+      color: var(--color-accent);
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .features { grid-template-columns: 1fr; }
+      .page { padding: var(--space-5) var(--space-4); }
+      .masthead { padding: var(--space-6) var(--space-4); }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="char-ocean" id="oceanCanvas" aria-hidden="true"></canvas>
+
+  <main class="page">
+    <!-- 站点头部 -->
+    <header class="masthead animate-fadeInDown">
+      <h1>模型线轴</h1>
+      <p class="slogan">把主流大模型缠在同一根线上 —— 连线越长，发布的模型越多。</p>
+      <a class="enter" href="bobbin.html">进入模型线轴 →</a>
+    </header>
+
+    <!-- 三大特性 -->
+    <section class="features">
+      <article class="feature">
+        <div class="num">壹</div>
+        <h3>字符鲨群</h3>
+        <p>Canvas 2D 渲染的字符海洋：五档明暗梯度刻画鲨形，行波摆尾、群游避让，随滚动深度远近分层。</p>
+      </article>
+      <article class="feature">
+        <div class="num">贰</div>
+        <h3>时间轴缩放</h3>
+        <p>六个厂商节点挂在同一根轴上，连线长度对应发布模型数量；点击节点，整个轴会放大并把节点送到屏幕中央。</p>
+      </article>
+      <article class="feature">
+        <div class="num">叁</div>
+        <h3>详情卡片</h3>
+        <p>弹窗里点任意模型名，展开详情卡：发布时间、关键参数、简介与官方/维基外链，还能像换集一样切上一部/下一部。</p>
+      </article>
+    </section>
+
+    <!-- 使用指南 -->
+    <section class="guide">
+      <h2>使用指南</h2>
+      <ol>
+        <li>进入模型线轴，认准感兴趣的厂商节点（连线越长，模型越多）。</li>
+        <li>点击节点：时间轴放大居中，弹出该厂商的模型列表。</li>
+        <li>悬浮模型名，背景会换成该模型的配图。</li>
+        <li>点击模型名：展开详情卡片，← / → 键或按钮切换上一部 / 下一部。</li>
+        <li>点「官方页面 ↗」跳转厂商官网，「维基百科 ↗」查看百科条目；点击空白处或按 Esc 关闭。</li>
+      </ol>
+    </section>
+
+    <!-- 页脚 -->
+    <footer>
+      《Web 编程基础》课程结题作业<span class="sep">·</span>纯前端实现（无后端）
+      <br>
+      字体：<a href="https://www.maoken.com/freefonts/9288.html" target="_blank" rel="noopener">汇文明朝体GBK</a>（特里王，免费商用）
+      <span class="sep">·</span>
+      字符鲨群参考 <a href="https://github.com/jiezi1234/character-ocean" target="_blank" rel="noopener">character-ocean</a>
+    </footer>
+  </main>
+
+  <script src="js/char-ocean.js" defer></script>
+</body>
+</html>

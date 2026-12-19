@@ -1,0 +1,574 @@
+/*
+ * 页面样式 —— 颜色、间距、字号、字重、动效时长只引用本文件 :root 的变量，禁止写裸值。
+ * 风格性格：灰蓝色调、安静文艺；全站方正直角；轻字重、疏排；阴影同光源（垂直向下、灰棕）。
+ */
+
+/* ===== 设计 token ===== */
+:root {
+  /* 颜色 */
+  --color-primary: #404e5b;        /* 深蓝灰：标题、轴线 */
+  --color-accent: #5a7d9a;         /* 强调蓝：hover、选中 */
+  --color-muted: #948f8c;          /* 灰棕：边框线、装饰 */
+  --color-soft: #8fa0b8;           /* 浅蓝灰：圆点、开关底 */
+  --color-text: #4e5e6b;           /* 正文 */
+  --color-text-secondary: #6c7c8c; /* 次要文字：仅限大字或非关键信息 */
+  --color-card: #ffffff;           /* 卡片 / 面板底 */
+  --color-bg-soft: #f0f4f8;        /* 浅灰蓝底块：chips / banner 兜底 */
+  --color-border: #948f8c;         /* 1px 分隔线 */
+
+  /* 透明度 */
+  --alpha-card: 0.5;               /* 顶部横幅 / 切换按钮底 */
+  --alpha-veil: 0.5;               /* 全屏背景柔光罩 */
+  --alpha-hover: 0.15;             /* 浅蓝灰 hover 底 */
+  --alpha-dot-halo: 0.3;           /* 圆点光晕第一圈 */
+
+  /* 字号 */
+  --font-size-sm: 0.9rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.1rem;
+  --font-size-h4: 1.4rem;          /* 详情/指南标题 */
+  --font-size-h2: 1.8rem;          /* 详情模型名 */
+  --font-size-hero: 2.8rem;        /* 首页主标题 */
+  --font-size-nav: 1.7rem;         /* 圆点文章计数 */
+  --font-size-display: 2.7rem;     /* 竖排节点标题 */
+  --font-size-banner: 1.5rem;      /* 横幅主句 */
+
+  /* 字重（汇文明朝体仅一个字重，以颜色/字距做层级，粗体由浏览器合成，慎用） */
+  --weight-regular: 400;
+
+  /* 疏排 */
+  --tracking-wide: 1px;
+  --tracking-wider: 2px;
+  --tracking-widest: 4px;
+
+  /* 行高 */
+  --leading-heading: 1.35;
+  --leading-body: 1.6;
+
+  /* 间距（8 的倍数刻度） */
+  --space-2: 0.5rem;
+  --space-3: 0.8rem;
+  --space-4: 1rem;
+  --space-5: 1.2rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-9: 5rem;
+
+  /* 圆角：全站直角 */
+  --radius-none: 0;
+
+  /* 阴影（只用预定义档位） */
+  --shadow-sm: 0 2px 8px rgba(148, 143, 140, 0.15);
+  --shadow-md: 0 4px 12px rgba(148, 143, 140, 0.15);
+  --shadow-lg: 0 12px 24px rgba(148, 143, 140, 0.15);
+
+  /* 动效 */
+  --duration-fast: 0.2s;           /* 颜色 / 字距 hover */
+  --duration-normal: 0.3s;         /* 位移、阴影 hover */
+  --duration-fade: 0.5s;           /* 弹窗淡入 */
+  --duration-zoom: 0.4s;           /* 时间轴缩放 */
+  --ease-slide: cubic-bezier(0.2, 0.9, 0.4, 1.1);  /* 轻微回弹 */
+  --ease-default: ease;
+
+  /* hover 位移 */
+  --lift-sm: translateX(4px);      /* 列表项 */
+}
+
+/* ===== 基础 ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  /* 首层为待替换的实拍图：把图片放进 images/bg-default.jpg 即自动生效；
+     首层缺失时显示第二层内置 SVG 兜底，页面不会开天窗 */
+  background-image: url('../images/bg-default.jpg'), url('../images/ai-1.svg');
+  background-repeat: no-repeat, no-repeat;
+  background-position: center, center;
+  background-size: cover, cover;
+  background-attachment: fixed, fixed;
+  font-family: var(--font-body);
+  font-weight: var(--weight-regular);
+  color: var(--color-text);
+  line-height: var(--leading-body);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  padding: var(--space-6);
+  transition: background-image var(--duration-fade) var(--ease-default);
+}
+
+/* 全屏柔光罩：只压淡背景图（z-index -2 在 canvas 之下），保证背景文字可读；不拦截点击 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: rgba(255, 255, 255, var(--alpha-veil, 0.5));
+  pointer-events: none;
+}
+
+h1, h2, h3, h4, .serif {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-heading);
+}
+
+/* 键盘焦点可见（触控目标均 ≥ 44px） */
+.nav-switch {
+  outline-offset: 2px;
+}
+.nav-switch:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
+
+/* ===== 时间轴 ===== */
+.timeline-zoom {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  transition: transform var(--duration-zoom) var(--ease-slide);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.timeline {
+  position: relative;
+  width: 100%;
+  padding: var(--space-9) 0;
+}
+
+.axis {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background-color: var(--color-primary);
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.nodes {
+  position: relative;
+  width: 100%;
+  min-height: 300px;
+}
+
+.node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  z-index: 10;
+  top: 50%;
+  transform-origin: center center;
+  transition: transform var(--duration-fast) var(--ease-default);
+  will-change: transform;
+}
+
+.node-dot {
+  width: 12px;
+  height: 12px;
+  background-color: var(--color-soft);
+  border-radius: 50%;
+  position: relative;
+  z-index: 3;
+  transition: background-color var(--duration-fast) var(--ease-default), transform var(--duration-fade) var(--ease-slide), box-shadow var(--duration-fade) var(--ease-slide);
+}
+
+.node:hover .node-dot {
+  background-color: var(--color-accent);
+  transform: scale(2.5);
+  box-shadow: 0 0 0 6px rgba(90, 125, 154, var(--alpha-dot-halo)), 0 0 0 12px rgba(90, 125, 154, 0.15);
+}
+
+.node-line {
+  position: absolute;
+  width: 2px;
+  background-color: var(--color-primary);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  transition: background-color var(--duration-fast) var(--ease-default);
+}
+
+.node.above .node-line { top: 6px; }
+.node.below .node-line { bottom: 6px; }
+
+/* 标签容器：三行横排，层级递减（厂名大 / 描述中 / 模型计数小） */
+/* 轴上方节点（above）向右展开，轴下方节点（below）向左展开，交错避让 */
+.node-info {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.node.above .node-info {
+  left: 24px;
+  align-items: flex-start;
+}
+.node.below .node-info {
+  right: 24px;
+  align-items: flex-end;
+}
+
+/* 第一行：厂名 */
+.node-name {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-display);
+  line-height: var(--leading-heading);
+  color: var(--color-text-secondary);
+  transition: color var(--duration-fast) var(--ease-default);
+}
+
+/* 第二行：一句话描述 */
+.node-desc {
+  font-size: var(--font-size-lg);
+  line-height: var(--leading-body);
+  color: var(--color-text);
+  margin-top: var(--space-2);
+}
+
+/* 第三行：模型计数（数字放大 100% 凸显） */
+.node-count {
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-secondary);
+  margin-top: var(--space-2);
+}
+.count-num {
+  font-size: 2em;
+  line-height: 1;
+  vertical-align: -0.08em;
+}
+.node:hover .node-name { color: var(--color-accent); }
+.node:hover .node-line { background-color: var(--color-accent); }
+
+/* ===== 缩放退出遮罩 ===== */
+.zoom-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  z-index: 999;
+  display: none;
+}
+.zoom-mask.active { display: block; }
+
+/* ===== 文章弹窗 ===== */
+@keyframes popZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.popup {
+  position: fixed;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  padding: var(--space-4);
+  min-width: 220px;
+  max-width: 280px;
+  z-index: 1000;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  visibility: hidden;
+}
+.popup.visible {
+  opacity: 1;
+  visibility: visible;
+  animation: popZoomIn 0.3s var(--ease-slide) forwards;
+}
+.popup h4 {
+  font-family: var(--font-heading);
+  color: var(--color-primary);
+  margin-bottom: 0.75rem;
+  font-size: var(--font-size-md);
+}
+.popup ul {
+  list-style: none;
+}
+.popup ul li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.popup ul li:last-child {
+  border-bottom: none;
+}
+.popup ul li a {
+  text-decoration: none;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  display: block;
+  transition: color var(--duration-fast) var(--ease-default), transform var(--duration-fast) var(--ease-default);
+}
+.popup ul li a:hover {
+  color: var(--color-accent);
+  transform: var(--lift-sm);
+}
+.popup .empty-tip {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  padding: 0.6rem 0;
+}
+
+/* ===== 上一个 / 下一个切换 ===== */
+.nav-switch {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  background-color: rgba(255, 255, 255, var(--alpha-card));
+  border: none;
+  cursor: pointer;
+  font-size: 1.5rem;
+  color: var(--color-primary);
+  font-family: var(--font-body);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1500;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--duration-normal) var(--ease-default), visibility var(--duration-normal) var(--ease-default), background-color var(--duration-normal) var(--ease-default), color var(--duration-normal) var(--ease-default);
+}
+.nav-switch.visible {
+  opacity: 1;
+  visibility: visible;
+}
+.nav-switch:hover {
+  background-color: rgba(255, 255, 255, 0.7);
+  color: var(--color-accent);
+}
+.nav-switch.disabled {
+  opacity: 0.2;
+  pointer-events: none;
+}
+.nav-prev { left: 20px; }
+.nav-next { right: 20px; }
+
+/* ===== 响应式（600px 断点：缩字号） ===== */
+@media (max-width: 600px) {
+  body { padding: var(--space-4); }
+  .node-name { font-size: var(--font-size-banner); }
+  .node-desc { font-size: var(--font-size-md); }
+  .node-count { font-size: var(--font-size-sm); }
+}
+
+/* ===== 字符海洋背景画布：位于背景图之上、柔光罩之下 ===== */
+.char-ocean {
+  position: fixed;
+  inset: 0;
+  z-index: -1;          /* 负层级：盖住 body 背景图，仍被 ::before 柔光罩与内容覆盖 */
+  pointer-events: none;
+}
+
+/* ===== 模型详情面板（B 站风：深色遮罩 + 白卡 + 头图 + chips） ===== */
+.detail-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background-color: rgba(16, 24, 32, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  opacity: 0;
+  transition: opacity var(--duration-normal) var(--ease-default);
+}
+.detail-overlay.open {
+  opacity: 1;
+}
+
+.detail-card {
+  position: relative;
+  width: min(640px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(16px);
+  transition: transform var(--duration-normal) var(--ease-slide);
+}
+.detail-overlay.open .detail-card {
+  transform: translateY(0);
+}
+
+.detail-close {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  width: 44px;
+  height: 44px;
+  border: none;
+  cursor: pointer;
+  font-size: 1.3rem;
+  color: var(--color-primary);
+  background-color: rgba(255, 255, 255, var(--alpha-card));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  transition: background-color var(--duration-fast) var(--ease-default), color var(--duration-fast) var(--ease-default);
+}
+.detail-close:hover {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.detail-banner {
+  height: 200px;
+  background-color: var(--color-bg-soft);
+  border-bottom: 1px solid var(--color-border);
+  background-blend-mode: luminosity;
+}
+
+.detail-body {
+  padding: var(--space-6);
+}
+
+.detail-vendor {
+  font-size: var(--font-size-sm);
+  letter-spacing: var(--tracking-wider);
+  color: var(--color-text-secondary);
+}
+
+.detail-title {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-h2);
+  color: var(--color-primary);
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.chip {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text);
+  background-color: var(--color-bg-soft);
+  border: 1px solid var(--color-border);
+}
+.chip-accent {
+  color: #ffffff;
+  background-color: var(--color-soft);
+  border-color: var(--color-soft);
+}
+
+.detail-desc {
+  font-size: var(--font-size-md);
+  line-height: var(--leading-body);
+  color: var(--color-text);
+  margin-bottom: var(--space-5);
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+.detail-link {
+  display: inline-block;
+  padding: var(--space-2) var(--space-5);
+  background-color: var(--color-soft);
+  color: #ffffff;
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+  letter-spacing: var(--tracking-wider);
+  transition: background-color var(--duration-fast) var(--ease-default), transform var(--duration-fast) var(--ease-default), box-shadow var(--duration-fast) var(--ease-default);
+}
+.detail-link:hover {
+  background-color: var(--color-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.detail-link.ghost {
+  background-color: transparent;
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+}
+.detail-link.ghost:hover {
+  background-color: rgba(143, 160, 184, var(--alpha-hover));
+  color: var(--color-primary);
+}
+
+.detail-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+.detail-step {
+  padding: var(--space-2) var(--space-4);
+  background-color: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-primary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  letter-spacing: var(--tracking-wide);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-default), color var(--duration-fast) var(--ease-default);
+}
+.detail-step:hover {
+  background-color: var(--color-soft);
+  color: #ffffff;
+  border-color: var(--color-soft);
+}
+.detail-pos {
+  font-size: var(--font-size-sm);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-secondary);
+}
+
+/* ===== 入场动画（index.html 首页主内容使用） ===== */
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fadeInDown {
+  animation: fadeInDown 0.7s ease both;
+}
+
+/* ===== 无障碍：用户偏好减少动效时，取消动画与过渡 ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

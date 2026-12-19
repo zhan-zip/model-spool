@@ -1,0 +1,4 @@
+﻿reference/
+.playwright-mcp/
+*.png
+*.log
