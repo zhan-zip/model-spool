@@ -3,58 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>模型线轴</title>
+  <title>模型线轴 · 系列索引</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%235a7d9a'/%3E%3Cline x1='0' y1='8' x2='16' y2='8' stroke='%23404e5b' stroke-width='2'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%23fff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/Huiwen-MinchoGBK.woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/bobbin.js" defer></script>
+  <script src="js/char-ocean.js" defer></script>
 </head>
 <body>
-
-  <!-- 字符海洋背景（Canvas，位于背景图之上、内容之下） -->
-  <canvas class="char-ocean" id="oceanCanvas" aria-hidden="true"></canvas>
-
-  <!-- 缩放态下点击空白处退出的透明遮罩 -->
-  <div id="zoomMask" class="zoom-mask"></div>
-
-  <!-- 时间轴主体 -->
-  <div class="timeline-zoom" id="timelineZoom">
-    <div class="timeline">
-      <div class="axis"></div>
-      <div class="nodes" id="nodesContainer"></div>
-    </div>
-  </div>
-
-  <!-- 模型列表弹窗 -->
-  <div class="popup" id="popup" role="dialog" aria-labelledby="popupTitle">
-    <h4 id="popupTitle"></h4>
-    <ul id="popupList"></ul>
-  </div>
-
-  <!-- 上一个 / 下一个节点 -->
-  <button class="nav-switch nav-prev" id="navPrev" aria-label="上一个节点">←</button>
-  <button class="nav-switch nav-next" id="navNext" aria-label="下一个节点">→</button>
-
-  <!-- 模型详情面板（点击弹窗中的模型名打开） -->
-  <div class="detail-overlay" id="detailOverlay" hidden>
-    <div class="detail-card" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-      <button class="detail-close" id="detailClose" aria-label="关闭详情">✕</button>
-      <div class="detail-banner" id="detailBanner"></div>
-      <div class="detail-body">
-        <div class="detail-vendor" id="detailVendor"></div>
-        <h3 class="detail-title" id="detailTitle"></h3>
-        <div class="detail-meta" id="detailMeta"></div>
-        <p class="detail-desc" id="detailDesc"></p>
-        <div class="detail-actions" id="detailActions"></div>
-        <div class="detail-nav">
-          <button class="detail-step" id="detailPrev">← 上一个模型</button>
-          <span class="detail-pos" id="detailPos"></span>
-          <button class="detail-step" id="detailNext">下一个模型 →</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="js/char-ocean.js" defer></script>
-  <script src="js/bobbin.js" defer></script>
+  <canvas id="oceanCanvas" aria-hidden="true"></canvas>
+  <header>
+    <a class="brand" href="./">模型线轴</a>
+    <nav><a href="./">首页</a><a href="bobbin.html" aria-current="page">系列索引</a></nav>
+  </header>
+  <main class="atlas">
+    <h1>系列索引</h1>
+    <p>选择一个系列查看模型，连线越长，收录越多。</p>
+    <div id="axis"></div>
+  </main>
+  <footer><a href="./">← 返回首页</a><span>方向键切换　 /　 Esc 返回上一级</span></footer>
+  <dialog id="series" aria-labelledby="seriesTitle">
+    <button class="close" aria-label="关闭">×</button>
+    <h2 id="seriesTitle"></h2>
+    <p id="intro"></p>
+    <div id="models"></div>
+    <div class="steps"><button>← 上一系列</button><button>下一系列 →</button></div>
+  </dialog>
+  <dialog id="detail" aria-labelledby="title">
+    <button class="close" aria-label="关闭">×</button>
+    <p id="vendor"></p>
+    <h2 id="title"></h2>
+    <div id="specs"></div>
+    <p id="description"></p>
+    <div id="links"></div>
+    <div class="steps"><button>← 上一模型</button><span id="position"></span><button>下一模型 →</button></div>
+  </dialog>
 </body>
 </html>

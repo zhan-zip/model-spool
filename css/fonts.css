@@ -1,19 +1,6 @@
-/*
- * 字体声明 —— 本页唯一字体：汇文明朝体GBK（Huiwen-MinchoGBK）
- * 作者：特里王。个人与企业均可免费商用。
- * 字体文件随项目提交，离线可用，不依赖任何在线字体服务。
- */
+/* 汇文明朝体，作者特里王。页面使用本站字形子集，完整字体保留在 fonts 目录。 */
 @font-face {
-  font-family: 'Huiwen-MinchoGBK';
-  src: url('../fonts/Huiwen-MinchoGBK.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
+  font-family: Huiwen;
+  src: url('../fonts/Huiwen-MinchoGBK.woff2') format('woff2');
   font-display: swap;
-}
-
-:root {
-  /* 全站统一字体族：标题与正文均为汇文明朝体，仅靠字号/字重/颜色分层级 */
-  --font-serif: 'Huiwen-MinchoGBK', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', Georgia, serif;
-  --font-heading: var(--font-serif);
-  --font-body: var(--font-serif);
 }

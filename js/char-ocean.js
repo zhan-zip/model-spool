@@ -4,7 +4,7 @@
  * jiezi1234/character-ocean（其引擎改编自 stackedlol/ascii-sharks），经作者确认用于课程作业。
  * 巡游路径、群游模拟、波浪场、涟漪与页面集成为本项目独立实现。
  *
- * 结构：字符波浪场铺"水" + 7 条大鲨独立巡游 + 3 群小鲨群游（强排斥保持间距）+ 鼠标涟漪。
+ * 结构：字符波浪场铺"水" + 主鲨摆尾 + 小鲨群游（强排斥保持间距）+ 鼠标涟漪。
  * 性能：O(1) 解析采样（脊柱行波近似为解析偏移）+ 分桶批绘；限帧 30fps；切页暂停。
  * 无障碍：prefers-reduced-motion 时只渲染一帧静帧。
  */
@@ -15,18 +15,18 @@
   if (!ctx) return;
 
   /* ===== 配置（颜色与页面 token 同源的灰蓝色系） ===== */
-  const WAVE_CELL = 22;                  // 波场网格边长（px）
-  const FISH_CELL = 11;                  // 鱼层网格边长（px）
+  const WAVE_CELL = 30;                  // 波场网格边长（px）
+  const FISH_CELL = 8;                  // 鱼层网格边长（px）
   const DT_STEP = 1 / 30;                // 模拟步长（30fps）
   const DT_MAX = 0.1;                    // 单帧时间上限，防切页后跳变
   const INK = '64, 78, 91';              // 页面文字灰蓝（用于波场/涟漪）
-  const FISH_INK = '43, 63, 82';         // 鱼身墨蓝（比页面主色深一档，与网页内容区分）
-  const FISH_EDGE = '90, 125, 154';      // 鱼轮廓描边：强调蓝
-  const ACCENT = '169, 116, 86';         // 暖棕点缀（虎纹斑纹色）
+  const FISH_INK = '4, 38, 61';         // 鱼身墨蓝（比页面主色深一档，与网页内容区分）
+  const FISH_EDGE = '11, 78, 105';      // 鱼轮廓描边：强调蓝
+  const ACCENT = '157, 76, 38';         // 暖棕点缀（虎纹斑纹色）
 
   // 移植自 character-ocean 的字符梯度
   const SKIN_RAMP = ':;t%SX8#@';
-  const FIN_GLYPHS = '%;tS:';
+  const FIN_GLYPHS = '%XtS';
   const RIDGE_GLYPHS = '@8%';
   const EDGE_HEAVY = ':;';
   const EDGE_LIGHT = '.,`\'';
@@ -84,18 +84,6 @@
       dorsal: [0.33, 0.47], secondDorsal: [0.71, 0.76],
       eye: [0.1, 0.14], gills: [0.19, 0.29],
     },
-    hammerhead: {
-      halfWidth: function (s) {
-        if (s < 0.06) return 0.045;
-        if (s < 0.3) return 0.045 + 0.061 * smoothstep(0.06, 0.3, s);
-        return classicHalfWidth(s) * 0.92;
-      },
-      head: { span: 0.17, sweep: 0.035, depth: 0.09, notch: 0 },
-      pectoral: [0.17, 0.4, 0.5, 0.22], falcate: true,
-      pelvic: [0.56, 0.63, 0.67, 0.075], caudal: 0.11,
-      dorsal: [0.28, 0.44], secondDorsal: [0.7, 0.74],
-      eye: null, gills: [0.16, 0.26],
-    },
     tiger: {
       halfWidth: function (s) {
         if (s < 0.13) return 0.1 * Math.pow(Math.sin(((s / 0.13) * Math.PI) / 2), 0.45);
@@ -109,65 +97,12 @@
       dorsal: [0.33, 0.46], secondDorsal: [0.71, 0.75],
       eye: [0.08, 0.12], gills: [0.19, 0.28],
     },
-    mako: {
-      halfWidth: function (s) {
-        if (s < 0.17) return 0.088 * Math.pow(Math.sin(((s / 0.17) * Math.PI) / 2), 1.5);
-        if (s < 0.32) return 0.088 + 0.012 * smoothstep(0.17, 0.32, s);
-        if (s < 0.86) return 0.014 + 0.086 * Math.pow(1 - (s - 0.32) / 0.54, 1.45);
-        const k = (s - 0.86) / 0.14;
-        return 0.014 * (1 - k) + 0.01 * Math.sin(k * Math.PI);
-      },
-      pectoral: [0.18, 0.4, 0.5, 0.21], falcate: true,
-      pelvic: [0.58, 0.64, 0.68, 0.06], caudal: 0.13,
-      dorsal: [0.34, 0.45], secondDorsal: [0.76, 0.79],
-      eye: [0.11, 0.15], gills: [0.2, 0.3],
-    },
   };
 
   // FLAG 分区
-  const F_NONE = 0, F_BODY = 1, F_FIN = 3, F_RIDGE = 4, F_EYE = 5, F_MARK = 6, F_EDGE = 8;
+  const F_BODY = 1, F_FIN = 3, F_RIDGE = 4, F_EYE = 5, F_MARK = 6, F_EDGE = 8;
 
-  /* ===== 鱼的构造 ===== */
-  function makeShark(kind, len, x, y, angle, phaseSeed) {
-    return {
-      kind: kind, len: len,
-      x: x, y: y, angle: angle,
-      speed: 55, turn: 0,
-      phase: (phaseSeed || 0) * Math.PI * 2,
-      id: Math.floor(hash1(phaseSeed * 7.7) * 1000),
-    };
-  }
-
-  function hash1(n) {
-    const s = Math.sin(n * 127.1) * 43758.5453;
-    return s - Math.floor(s);
-  }
-
-  /* ===== 巡游鲨：5 条独立巨鲨横穿屏幕 ===== */
-  const cruisers = [
-    makeShark('tiger', 990, 0, 0, 0, 0.03),
-    makeShark('mako', 870, 0, 0, 0, 0.18),
-    makeShark('hammerhead', 900, 0, 0, 0, 0.5),
-    makeShark('classic', 780, 0, 0, 0, 0.65),
-    makeShark('tiger', 810, 0, 0, 0, 0.85),
-  ];
-  const cruisePaths = [
-    { t0: 0.00, speed: 0.030, yBase: 0.16, yAmp: 0.05, dir: 1,  sway: 1.2 },
-    { t0: 0.18, speed: 0.024, yBase: 0.36, yAmp: 0.06, dir: -1, sway: 0.9 },
-    { t0: 0.50, speed: 0.022, yBase: 0.52, yAmp: 0.05, dir: -1, sway: 1.1 },
-    { t0: 0.65, speed: 0.026, yBase: 0.70, yAmp: 0.06, dir: 1,  sway: 0.8 },
-    { t0: 0.85, speed: 0.025, yBase: 0.88, yAmp: 0.04, dir: 1,  sway: 1.3 },
-  ];
-
-  function cruisePose(sh, path, time) {
-    const cycle = (path.t0 + time * path.speed) % 1.4 - 0.2;
-    const travel = cycle * (W + 700);
-    const x = path.dir > 0 ? travel - 350 : W + 350 - travel;
-    const y = H * path.yBase + Math.sin((path.t0 + time * path.speed) * Math.PI * 2 * path.sway) * H * path.yAmp;
-    return { x: x, y: y };
-  }
-
-  /* ===== 小鲨群：3 群，每群 6 条，Boids + 强排斥 ===== */
+  const shark = { kind: 'tiger', speed: 55 };
   const SCHOOL_SIZE = 5;
   const PERCEPTION = 150;
   const SEP_DIST = 130;       // 大间距：群内每条鲨保持身位
@@ -176,17 +111,17 @@
 
   function initPods() {
     const centers = [
-      { x: W * 0.3, y: H * 0.78 },
+      { x: W * 0.68, y: H * 0.64 },
     ];
     const kinds = ['classic'];
     for (let p = 0; p < centers.length; p++) {
       const pod = [];
       for (let i = 0; i < SCHOOL_SIZE; i++) {
-        const angle = Math.random() * Math.PI * 2;
+        const angle = Math.PI + (Math.random() - 0.5) * 0.8;
         pod.push({
           kind: kinds[p], len: 110 + Math.random() * 30,
-          x: centers[p].x + (Math.random() - 0.5) * 240,
-          y: centers[p].y + (Math.random() - 0.5) * 240,
+          x: centers[p].x + (i - 2) * W * 0.065,
+          y: centers[p].y + (i % 2) * H * 0.06 - (i - 2) * H * 0.025,
           vx: Math.cos(angle) * MAX_SPEED,
           vy: Math.sin(angle) * MAX_SPEED,
           angle: angle, speed: MAX_SPEED, turn: 0,
@@ -223,10 +158,10 @@
 
   function steerBounds(b, dt) {
     const margin = 100, turn = 110;
-    if (b.x < margin) b.vx += turn * dt;
+    if (b.x < W * 0.52) b.vx += turn * dt;
     if (b.x > W - margin) b.vx -= turn * dt;
-    if (b.y < margin) b.vy += turn * dt;
-    if (b.y > H - margin) b.vy -= turn * dt;
+    if (b.y < H * 0.24) b.vy += turn * dt;
+    if (b.y > H * 0.71) b.vy -= turn * dt;
   }
 
   // 鼠标靠近时驱散
@@ -283,11 +218,11 @@
   function sampleFish(px, py, sh, time) {
     const shape = SHAPES[sh.kind];
     const L = sh.len;
-    // 局部坐标：头朝 -lx？统一：lx 沿体轴，0 吻部 → L 尾
+    // 局部坐标沿体轴由吻部指向尾部
     const cos = Math.cos(sh.angle), sin = Math.sin(sh.angle);
     const dx = px - sh.x, dy = py - sh.y;
     const lx = -(dx * cos + dy * sin);       // 头在行进方向，向尾部为正
-    if (lx < -L * 0.08 || lx > L * 1.1) return false;
+    if (lx < 0 || lx > L) return false;
     const ly0 = -dx * sin + dy * cos;
 
     // 行波：法向解析偏移（移植 character-ocean 行波公式）
@@ -299,20 +234,6 @@
     const s = clamp(lx / L, 0, 1);
 
     const w = shape.halfWidth(s) * L;
-
-    // 锤头鲨头翼
-    const head = shape.head;
-    if (head && u_check(lx, L, head)) {
-      const span = L * head.span;
-      const r = a / span;
-      const front = L * head.sweep * r * r + L * head.notch * Math.max(0, 1 - r / 0.14);
-      const depth = L * head.depth * (1 - 0.2 * r * r * r * r);
-      if (r <= 1 && lx >= front && lx <= front + depth) {
-        hit.flag = r > 0.84 ? F_EYE : F_BODY;
-        hit.shade = r > 0.84 ? 0 : 0.62 - 0.2 * r + (lx < front + L * 0.012 ? 0.1 : 0);
-        return true;
-      }
-    }
 
     if (a <= w) {
       const across = a / (w || 1);
@@ -369,10 +290,6 @@
     return false;
   }
 
-  function u_check(lx, L, head) {
-    return lx < L * (head.sweep + head.depth + head.notch);
-  }
-
   /* ===== 绘制（分桶批绘：同字符同档一次 setFillStyle）
      深度分 5 档：屏幕上方（远）的鱼淡、下方（近）的鱼深，重叠时可区分 ===== */
   const DEPTH_LEVELS = 5;
@@ -380,7 +297,7 @@
     const all = SKIN_RAMP + FIN_GLYPHS + RIDGE_GLYPHS + EDGE_HEAVY + EDGE_LIGHT + MARK_GLYPHS;
     const levels = [];
     for (let d = 0; d < DEPTH_LEVELS; d++) {
-      const mul = 0.5 + d * 0.125;  // 0.5 → 1.0：整体墨深，重叠时远近仍可分
+      const mul = 0.72 + d * 0.07;  // 保留远近层次
       const ink = {}, edge = {}, acc = {};
       for (const g of all) {
         if (ink[g]) continue;
@@ -414,15 +331,15 @@
   function drawFish(sh, time) {
     const L = sh.len;
     const cos = Math.cos(sh.angle), sin = Math.sin(sh.angle);
-    const reach = L * 0.34;
+
     // 头在行进方向前端：包围盒中心 = 头 + 向后 L/2
     const cx = sh.x - cos * L * 0.45, cy = sh.y - sin * L * 0.45;
-    const r = L * 0.62 + reach;
+    const r = L * 0.65;
     const gx0 = Math.max(0, Math.floor((cx - r) / FISH_CELL)), gx1 = Math.min(fCols - 1, Math.ceil((cx + r) / FISH_CELL));
     const gy0 = Math.max(0, Math.floor((cy - r) / FISH_CELL)), gy1 = Math.min(fRows - 1, Math.ceil((cy + r) / FISH_CELL));
 
     // 深度档：屏幕下方（近处）的鱼更深
-    const depthIdx = clamp(Math.floor((sh.y / H) * DEPTH_LEVELS), 0, DEPTH_LEVELS - 1);
+    const depthIdx = sh === shark ? DEPTH_LEVELS - 1 : clamp(Math.floor((sh.y / H) * DEPTH_LEVELS), 0, DEPTH_LEVELS - 1);
     const depthStyles = DEPTH_STYLES[depthIdx];
 
     // 分桶：key = glyph + accent + alphaIdx + depthIdx → 收集格子坐标
@@ -443,11 +360,11 @@
             alphaIdx = ALPHA_LEVELS - 1;
             break;
           case F_EYE:
-            glyph = SKIN_RAMP[0];
-            alphaIdx = 0;
+            glyph = '@';
+            alphaIdx = ALPHA_LEVELS - 1;
             break;
           case F_EDGE:
-            glyph = ':';
+            glyph = '%';
             alphaIdx = ALPHA_LEVELS - 1;
             code = 'E';
             break;
@@ -529,91 +446,49 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     drawWaves(time);
-    ctx.font = '10px "Courier New", monospace';
-    for (let i = 0; i < cruisers.length; i++) {
-      const f = cruisers[i];
-      const pose = cruisePose(f, cruisePaths[i], time);
-      const epsPose = cruisePose(f, cruisePaths[i], time + 0.03);
-      f.angle = Math.atan2(epsPose.y - pose.y, epsPose.x - pose.x);
-      f.x = pose.x; f.y = pose.y;
-      drawFish(f, time);
-    }
+    ctx.font = 'bold 12px "Courier New", monospace';
+    shark.len = Math.min(W * 0.46, H * 1.05);
+    shark.x = W * (0.48 + 0.015 * Math.sin(time * 0.55));
+    shark.y = H * (0.46 + 0.026 * Math.sin(time * 0.7));
+    shark.angle = Math.PI - 0.18 + 0.04 * Math.sin(time);
+    shark.phase = time * 2.3;
+    drawFish(shark, time);
+    ctx.font = 'bold 10px "Courier New", monospace';
     for (const pod of pods) {
       for (const b of pod) drawFish(b, time);
     }
     drawRipples();
   }
 
-  /* ===== 主循环（固定步长 + 累加器，每帧最多补 4 步防死亡螺旋） ===== */
-  let last = performance.now();
-  let acc = 0;
-  let time = 0;
-  let paused = false;
+  // 只在达到绘制间隔时更新，避免高刷屏重复绘制同一帧。
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let last = 0, time = 0, frameId;
 
   function frame(now) {
-    if (paused) return;
-    requestAnimationFrame(frame);
-    let dt = (now - last) / 1000;
+    frameId = requestAnimationFrame(frame);
+    const dt = Math.min((now - last) / 1000, DT_MAX);
+    if (dt < DT_STEP - 0.001) return;
     last = now;
-    if (dt > DT_MAX) dt = DT_MAX;
-    acc += dt;
-
-    let steps = 0;
-    while (acc >= DT_STEP && steps < 4) {
-      time += DT_STEP;
-      stepSim(DT_STEP, time);
-      acc -= DT_STEP;
-      steps++;
-    }
-    if (steps === 4) acc = 0;
-
+    time += dt;
+    stepSim(dt, time);
     render(time);
   }
 
-  /* ===== 无障碍与生命周期 ===== */
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  function startLoop() {
-    paused = false;
+  function refresh() {
+    cancelAnimationFrame(frameId);
+    if (document.hidden) return;
+    if (W !== innerWidth || H !== innerHeight) resize();
+    render(time);
+    if (document.querySelector('dialog[open]')) return;
     last = performance.now();
-    acc = 0;
-    requestAnimationFrame(frame);
+    if (!reducedMotion.matches) frameId = requestAnimationFrame(frame);
   }
 
-  function onVisibility() {
-    if (document.hidden) {
-      paused = true;
-    } else if (!reducedMotion.matches) {
-      startLoop();
-    }
-  }
-
-  function start() {
-    resize();
-    initPods();
-    if (reducedMotion.matches) {
-      // 减少动效：先空跑若干步让画面"沉降"到自然状态，再渲染一帧静帧
-      for (let i = 0; i < 90; i++) { time += DT_STEP; stepSim(DT_STEP, time); }
-      for (let i = 0; i < cruisers.length; i++) {
-        const pose = cruisePose(cruisers[i], cruisePaths[i], time);
-        cruisers[i].x = pose.x; cruisers[i].y = pose.y;
-        cruisers[i].angle = 0;
-      }
-      render(time);
-    } else {
-      startLoop();
-    }
-    reducedMotion.addEventListener('change', function (e) {
-      if (e.matches) {
-        paused = true;
-        render(time);
-      } else {
-        startLoop();
-      }
-    });
-    document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('resize', resize);
-  }
-
-  start();
+  resize();
+  initPods();
+  refresh();
+  reducedMotion.addEventListener('change', refresh);
+  document.addEventListener('visibilitychange', refresh);
+  document.addEventListener('toggle', refresh, true);
+  window.addEventListener('resize', refresh);
 })();
