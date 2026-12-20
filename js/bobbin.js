@@ -191,7 +191,11 @@ function setupAtlas() {
     button.className = 'node';
     button.style.setProperty('--count', group.models.length);
     button.innerHTML = `<strong>${group.name}</strong>${group.desc}<small>收录 ${group.models.length} 款</small>`;
-    button.onclick = () => showSeries(i);
+    button.onclick = () => {
+      button.classList.add('selected');
+      series.classList.add('from-node');
+      showSeries(i);
+    };
     axis.append(button);
   });
 
@@ -248,7 +252,11 @@ function setupAtlas() {
     };
   }
 
-  series.onclose = () => axis.style.transform = '';
+  series.onclose = () => {
+    axis.style.transform = '';
+    axis.querySelector('.selected')?.classList.remove('selected');
+    series.classList.remove('from-node');
+  };
   bindDialog(series, delta => showSeries(groupIndex + delta));
   bindDialog(detail, delta => showDetail(modelIndex + delta));
   const type = new URLSearchParams(location.search).get('type');

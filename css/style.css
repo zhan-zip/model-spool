@@ -66,7 +66,12 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 #shortcuts a + a { border-left: 1px solid var(--rule); }
 #shortcuts small { margin-left: .5em; font-size: 15px; }
 
-body:has(.atlas) canvas { opacity: .26; }
+body:has(.atlas) canvas { opacity: .30; }
+canvas { mask-image: linear-gradient(transparent 6%, black 15% 85%, transparent 94%); }
+body:has(.cover) canvas {
+  mask-image: linear-gradient(90deg, #0002 35%, #000 48%), linear-gradient(transparent 7%, black 15% 75%, transparent 82%);
+  mask-composite: intersect;
+}
 .atlas { text-align: center; justify-content: start; padding-top: 3vh; }
 .atlas h1 { font-size: 5vh; letter-spacing: .12em; }
 #axis {
@@ -95,7 +100,22 @@ body:has(.atlas) canvas { opacity: .26; }
 .node::after { width: 12px; height: 12px; margin: -6px; border-radius: 50%; box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--blue); }
 .node:nth-child(even)::before, .node:nth-child(even)::after { top: 0; }
 .node:hover strong { color: var(--blue); transform: scale(1.12); }
-.node:hover::after { background: #bb572c; }
+.node::after { transition: transform .25s, box-shadow .25s; }
+.node:is(:hover, :focus-visible, .selected)::after {
+  background: #bb572c;
+  transform: scale(1.45);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 8px #15648440, 0 0 0 14px #15648420;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .node.selected::after { animation: ripple .75s ease-out; }
+  #series.from-node[open] { animation: reveal .26s .32s backwards; }
+  #series.from-node::backdrop { animation: dim .28s .27s backwards; }
+}
+@keyframes ripple {
+  from { box-shadow: 0 0 0 3px white, 0 0 0 6px #15648480, 0 0 0 9px #15648455; }
+  to { box-shadow: 0 0 0 23px transparent, 0 0 0 47px transparent, 0 0 0 74px transparent; }
+}
+@keyframes dim { from { background: transparent; backdrop-filter: blur(0); } }
 .atlas + footer, .steps { border-top: 1px solid var(--rule); }
 
 dialog {

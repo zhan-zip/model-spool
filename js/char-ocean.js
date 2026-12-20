@@ -4,7 +4,7 @@
  * jiezi1234/character-ocean（其引擎改编自 stackedlol/ascii-sharks），经作者确认用于课程作业。
  * 巡游路径、群游模拟、波浪场、涟漪与页面集成为本项目独立实现。
  *
- * 结构：字符波浪场铺"水" + 主鲨摆尾 + 小鲨群游（强排斥保持间距）+ 鼠标涟漪。
+ * 结构：字符波浪场铺"水" + 分层巡游 + 小鲨群游+ 鼠标涟漪。
  * 性能：O(1) 解析采样（脊柱行波近似为解析偏移）+ 分桶批绘；限帧 30fps；切页暂停。
  * 无障碍：prefers-reduced-motion 时只渲染一帧静帧。
  */
@@ -103,76 +103,74 @@
   const F_BODY = 1, F_FIN = 3, F_RIDGE = 4, F_EYE = 5, F_MARK = 6, F_EDGE = 8;
 
   const shark = { kind: 'tiger', speed: 55 };
-  const SCHOOL_SIZE = 5;
-  const PERCEPTION = 150;
-  const SEP_DIST = 130;       // 大间距：群内每条鲨保持身位
-  const MAX_SPEED = 55;
-  const pods = [];
+  const atlas = !!document.querySelector('.atlas');
+  // 每条航线按屏宽设置体长、起点和游速，鱼尾完全离屏后再循环。
+  const routes = [
+    { size: .25, start: .89, level: .21, drift: .028 },
+    { size: .23, start: .42, level: .76, drift: -.035 },
+    { size: .23, start: 1.05, level: .76, drift: -.035 },
+    { size: .25, start: .32, level: .24, drift: .028 }
+  ];
+  const school = Array.from({ length: 8 }, (_, i) => ({
+    kind: 'classic', offset: i * .107, lane: (i % 3 - 1) * .028, drift: 0
+  }));
 
-  function initPods() {
-    const centers = [
-      { x: W * 0.68, y: H * 0.64 },
-    ];
-    const kinds = ['classic'];
-    for (let p = 0; p < centers.length; p++) {
-      const pod = [];
-      for (let i = 0; i < SCHOOL_SIZE; i++) {
-        const angle = Math.PI + (Math.random() - 0.5) * 0.8;
-        pod.push({
-          kind: kinds[p], len: 110 + Math.random() * 30,
-          x: centers[p].x + (i - 2) * W * 0.065,
-          y: centers[p].y + (i % 2) * H * 0.06 - (i - 2) * H * 0.025,
-          vx: Math.cos(angle) * MAX_SPEED,
-          vy: Math.sin(angle) * MAX_SPEED,
-          angle: angle, speed: MAX_SPEED, turn: 0,
-          phase: Math.random() * Math.PI * 2,
-          id: p * 100 + i,
-        });
+  function swim(fish, x, y, vx, vy, phase) {
+    fish.x = x;
+    fish.y = y;
+    fish.angle = Math.atan2(vy, vx);
+    fish.phase = phase;
+    fish.speed = 55;
+  }
+
+  // 用沿鱼身的包围框预留尾摆和鱼鳍的空间。横向靠近时渐进分离，较大的鱼让得少。
+  const fishes = [routes[0], routes[3], shark, ...school, routes[1], routes[2]];
+  function separate(dt) {
+    for (const fish of fishes) {
+      fish.cx = fish.x - Math.cos(fish.angle) * fish.len * .5;
+      fish.cy = fish.y - Math.sin(fish.angle) * fish.len * .5;
+      fish.radius = fish.len * .267 + 4;
+    }
+    for (let pass = 0; pass < 4; pass++) {
+      for (let i = 0; i < fishes.length; i++) {
+        const a = fishes[i];
+        for (let j = i + 1; j < fishes.length; j++) {
+          const b = fishes[j];
+          const gap = Math.abs(a.cx - b.cx) - (a.len + b.len) * .5;
+          if (gap > W * .12 || (a.offset !== undefined && b.offset !== undefined && gap > 12)) continue;
+          const push = (a.radius + b.radius - (b.cy - a.cy)) * (1 - smoothstep(0, W * .12, gap));
+          if (push <= 0) continue;
+          const share = b.len / (a.len + b.len);
+          a.cy -= push * share;
+          b.cy += push * (1 - share);
+        }
       }
-      pods.push(pod);
+    }
+    for (const fish of fishes) {
+      // 用短时间平滑消除方向改变时的跳动，离屏循环后重新定位。
+      if (dt && Math.abs(fish.x - fish.lastX) < W / 2) {
+        fish.cy = fish.lastY + (fish.cy - fish.lastY) * (1 - Math.exp(-6 * dt));
+      }
+      fish.lastX = fish.x;
+      fish.lastY = fish.cy;
+      fish.y = fish.cy + Math.sin(fish.angle) * fish.len * .5;
     }
   }
 
-  function flock(b, pod, dt) {
-    let ax = 0, ay = 0, cx = 0, cy = 0, sx = 0, sy = 0, n = 0;
-    for (const other of pod) {
-      if (other === b) continue;
-      const dx = other.x - b.x, dy = other.y - b.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > PERCEPTION) continue;
-      ax += other.vx; ay += other.vy;
-      cx += other.x; cy += other.y;
-      if (dist < SEP_DIST && dist > 0.01) {
-        const f = (SEP_DIST - dist) / SEP_DIST;
-        sx -= (dx / dist) * f * 2.6;
-        sy -= (dy / dist) * f * 2.6;
-      }
-      n++;
-    }
-    if (n === 0) return;
-    const aliX = ax / n - b.vx, aliY = ay / n - b.vy;
-    const cohX = cx / n - b.x, cohY = cy / n - b.y;
-    b.vx += (aliX * 0.45 + cohX * 0.18 + sx * 7) * dt;
-    b.vy += (aliY * 0.45 + cohY * 0.18 + sy * 7) * dt;
-  }
-
-  function steerBounds(b, dt) {
-    const margin = 100, turn = 110;
-    if (b.x < W * 0.52) b.vx += turn * dt;
-    if (b.x > W - margin) b.vx -= turn * dt;
-    if (b.y < H * 0.24) b.vy += turn * dt;
-    if (b.y > H * 0.71) b.vy -= turn * dt;
-  }
-
-  // 鼠标靠近时驱散
-  function applyMouse(b, dt) {
-    if (!mouse.active) return;
-    const dx = b.x - mouse.x, dy = b.y - mouse.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist < 160 && dist > 0.01) {
-      const push = (160 - dist) / 160 * 240;
-      b.vx += (dx / dist) * push * dt;
-      b.vy += (dy / dist) * push * dt;
+  function moveSchool(time, dt) {
+    const speed = W * .065;
+    for (const fish of school) {
+      fish.len = Math.min(145, W * (.071 + fish.offset * .013));
+      const x = W * (1.12 - (time * .065 + .88 - fish.offset) % 1.28);
+      const phase = time * .65 - fish.offset * 8;
+      const y = H * (.62 + fish.lane + .033 * Math.sin(phase));
+      // 邻近鼠标时只向侧面缓慢让行，不反向倒游。
+      const distance = Math.hypot(x - mouse.x, y - mouse.y);
+      const avoid = mouse.active ? 65 * (1 - smoothstep(0, 155, distance)) : 0;
+      const target = (fish.lane < 0 ? -1 : 1) * avoid;
+      const vy = clamp((target - fish.drift) * 1.5, -speed * .35, speed * .35);
+      fish.drift += vy * dt;
+      swim(fish, x, y + fish.drift, -speed, H * .02145 * Math.cos(phase) + vy, time * 5 + fish.offset * 12);
     }
   }
 
@@ -188,7 +186,7 @@
   window.addEventListener('blur', function () { mouse.active = false; });
 
   window.addEventListener('pointerdown', function (e) {
-    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'touch' || e.target.closest('.node, dialog') || reducedMotion.matches) return;
     ripples.push({ x: e.clientX, y: e.clientY, r: 0, strength: 1 });
     if (ripples.length > 4) ripples.shift();
   }, { passive: true });
@@ -215,7 +213,7 @@
 
   const hit = { flag: 0, shade: 0 };
 
-  function sampleFish(px, py, sh, time) {
+  function sampleFish(px, py, sh) {
     const shape = SHAPES[sh.kind];
     const L = sh.len;
     // 局部坐标沿体轴由吻部指向尾部
@@ -328,7 +326,7 @@
     }
   }
 
-  function drawFish(sh, time) {
+  function drawFish(sh) {
     const L = sh.len;
     const cos = Math.cos(sh.angle), sin = Math.sin(sh.angle);
 
@@ -342,12 +340,12 @@
     const depthIdx = sh === shark ? DEPTH_LEVELS - 1 : clamp(Math.floor((sh.y / H) * DEPTH_LEVELS), 0, DEPTH_LEVELS - 1);
     const depthStyles = DEPTH_STYLES[depthIdx];
 
-    // 分桶：key = glyph + accent + alphaIdx + depthIdx → 收集格子坐标
+    // 分桶：key = glyph + accent + alphaIdx → 收集格子坐标
     const buckets = {};
     for (let gy = gy0; gy <= gy1; gy++) {
       for (let gx = gx0; gx <= gx1; gx++) {
         const px = gx * FISH_CELL + FISH_CELL / 2, py = gy * FISH_CELL + FISH_CELL / 2;
-        if (!sampleFish(px, py, sh, time)) continue;
+        if (!sampleFish(px, py, sh)) continue;
 
         let glyph, alphaIdx, code = 'N';
         switch (hit.flag) {
@@ -381,7 +379,7 @@
             glyph = EDGE_HEAVY[0];
             alphaIdx = 1;
         }
-        const key = glyph + code + alphaIdx + depthIdx;
+        const key = glyph + code + alphaIdx;
         (buckets[key] || (buckets[key] = [])).push(px, py);
       }
     }
@@ -390,7 +388,6 @@
       const glyph = key[0];
       const code = key[1];
       const alphaIdx = +key[2];
-      const dIdx = +key[3];
       const table = code === 'A' ? depthStyles.acc : code === 'E' ? depthStyles.edge : depthStyles.ink;
       ctx.fillStyle = table[glyph][alphaIdx];
       const cells = buckets[key];
@@ -421,42 +418,38 @@
   }
 
   /* ===== 模拟与渲染 ===== */
-  function stepSim(dt, time) {
-    for (const pod of pods) {
-      for (const b of pod) {
-        flock(b, pod, dt);
-        steerBounds(b, dt);
-        applyMouse(b, dt);
-        const sp = Math.hypot(b.vx, b.vy);
-        if (sp > MAX_SPEED * 1.8) {
-          b.vx = b.vx / sp * MAX_SPEED * 1.8;
-          b.vy = b.vy / sp * MAX_SPEED * 1.8;
-        }
-        b.x += b.vx * dt;
-        b.y += b.vy * dt;
-        b.angle = Math.atan2(b.vy, b.vx);
-        b.phase += dt * 6;
-      }
-    }
-    stepRipples(dt);
-  }
-
-  function render(time) {
+  function render(time, dt = 0) {
     ctx.clearRect(0, 0, W, H);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     drawWaves(time);
-    ctx.font = 'bold 12px "Courier New", monospace';
-    shark.len = Math.min(W * 0.46, H * 1.05);
-    shark.x = W * (0.48 + 0.015 * Math.sin(time * 0.55));
-    shark.y = H * (0.46 + 0.026 * Math.sin(time * 0.7));
-    shark.angle = Math.PI - 0.18 + 0.04 * Math.sin(time);
-    shark.phase = time * 2.3;
-    drawFish(shark, time);
-    ctx.font = 'bold 10px "Courier New", monospace';
-    for (const pod of pods) {
-      for (const b of pod) drawFish(b, time);
+
+    for (const fish of routes) {
+      fish.kind = 'classic';
+      fish.len = Math.min(fish.size * W, H * .33);
+      const span = W + fish.len + 20;
+      const vx = fish.drift * W;
+      const travel = ((fish.start * W + vx * time) % span + span) % span;
+      const x = travel - (vx < 0 ? fish.len : 0) - 10;
+      const phase = time * .36 + fish.start * 9;
+      swim(fish, x, H * (fish.level + .024 * Math.sin(phase)), vx, H * .00864 * Math.cos(phase), time * 3 + fish.start * 8);
     }
+
+    shark.len = Math.min(W * 0.46, H * .65);
+    shark.x = W * (0.48 + 0.015 * Math.sin(time * 0.55));
+    shark.y = H * (0.47 + 0.026 * Math.sin(time * 0.7));
+    shark.angle = Math.PI - 0.12 + 0.04 * Math.sin(time);
+    shark.phase = time * 2.3;
+    moveSchool(time, dt);
+    separate(dt);
+
+    ctx.font = 'bold 10px "Courier New", monospace';
+    ctx.globalAlpha = atlas ? .95 : .65;
+    routes.forEach(drawFish);
+    ctx.globalAlpha = 1;
+    school.forEach(drawFish);
+    ctx.font = 'bold 12px "Courier New", monospace';
+    drawFish(shark);
     drawRipples();
   }
 
@@ -470,8 +463,8 @@
     if (dt < DT_STEP - 0.001) return;
     last = now;
     time += dt;
-    stepSim(dt, time);
-    render(time);
+    stepRipples(dt);
+    render(time, dt);
   }
 
   function refresh() {
@@ -485,7 +478,6 @@
   }
 
   resize();
-  initPods();
   refresh();
   reducedMotion.addEventListener('change', refresh);
   document.addEventListener('visibilitychange', refresh);
