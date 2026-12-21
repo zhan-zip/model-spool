@@ -1,6 +1,7 @@
 @import "fonts.css";
 
 :root {
+  --ease: cubic-bezier(.2,.75,.25,1);
   --ink: #12364c;
   --blue: #156484;
   --muted: #49697a;
@@ -80,7 +81,7 @@ body:has(.cover) canvas {
   flex: 1;
   position: relative;
   background: linear-gradient(var(--blue),var(--blue)) center / 100% 1px no-repeat;
-  transition: transform .35s;
+  transition: transform .48s var(--ease);
 }
 .node {
   flex: 1;
@@ -108,14 +109,30 @@ body:has(.cover) canvas {
 }
 @media (prefers-reduced-motion: no-preference) {
   .node.selected::after { animation: ripple .75s ease-out; }
-  #series.from-node[open] { animation: reveal .26s .32s backwards; }
-  #series.from-node::backdrop { animation: dim .28s .27s backwards; }
+  .cover :where(.kicker, h1, #summary), .atlas > :not(#axis) { animation: rise .48s var(--ease) backwards; }
+  .cover > div > h1 { animation-delay: .06s; }
+  .cover #summary { animation-delay: .12s; }
+  #shortcuts a, #models button, .steps button { transition: transform .22s var(--ease), background-color .2s; }
+  #shortcuts a:hover { transform: translateY(-4px); }
+  #models button:hover { transform: translateX(5px); }
+  .steps button:active { transform: scale(.94); }
+  #series.from-node[open], #series.from-node[open]::backdrop { transition-delay: .2s; }
+  dialog, dialog::backdrop {
+    opacity: 0;
+    transition: opacity .16s, transform .18s var(--ease), display .18s allow-discrete, overlay .18s allow-discrete;
+  }
+  dialog { transform: translateY(12px) scale(.97); }
+  dialog[open], dialog[open]::backdrop { opacity: 1; transform: none; transition-duration: .29s; }
+  @starting-style {
+    dialog[open], dialog[open]::backdrop { opacity: 0; }
+    dialog[open] { transform: translateY(24px) scale(.94); }
+  }
 }
 @keyframes ripple {
   from { box-shadow: 0 0 0 3px white, 0 0 0 6px #15648480, 0 0 0 9px #15648455; }
   to { box-shadow: 0 0 0 23px transparent, 0 0 0 47px transparent, 0 0 0 74px transparent; }
 }
-@keyframes dim { from { background: transparent; backdrop-filter: blur(0); } }
+@keyframes rise { from { opacity: 0; translate: 0 14px; } }
 .atlas + footer, .steps { border-top: 1px solid var(--rule); }
 
 dialog {
@@ -128,12 +145,10 @@ dialog {
   padding: 32px 38px;
   box-shadow: 0 22px 80px #12364c33;
 }
-dialog[open] { animation: reveal .28s ease-out; }
-@keyframes reveal { from { opacity: 0; transform: scale(.94); } }
 dialog::backdrop { background: #102d4055; backdrop-filter: blur(5px); }
 .close { position: absolute; top: 14px; right: 24px; font-size: 28px; }
 h2 { font-size: 38px; }
-#models { margin: 24px 0; }
+#models { margin: 24px 0; min-height: min(280px, 36vh); }
 #models button { width: 100%; display: flex; align-items: center; gap: 24px; padding: 12px; font-size: 20px; }
 #models button:hover, #models button:focus-visible { background: #ffffff99; }
 #models span { margin-left: auto; }
@@ -142,8 +157,8 @@ h2 { font-size: 38px; }
 #detail { width: 600px; }
 #specs, #links { display: flex; gap: 14px; margin: 22px 0; color: var(--blue); }
 #specs span { font-size: 15px; padding: 3px 10px; background: #ffffffbb; }
-#description { color: var(--ink); line-height: 1.9; }
+#description { min-height: 5.7em; color: var(--ink); line-height: 1.9; }
 #links a:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
-  *, dialog[open] { animation: none; transition: none; }
+  *, *::after, dialog[open] { animation: none; transition: none; }
 }
