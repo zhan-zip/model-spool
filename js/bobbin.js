@@ -230,7 +230,6 @@ function setupAtlas() {
     for (const model of group.models) {
       const row = document.createElement('button');
       row.innerHTML = `<time>${model.date}</time> ${model.title}<span>→</span>`;
-      row.onmouseenter = row.onfocus = () => series.style.backgroundImage = `url(${model.image})`;
       row.onclick = () => showDetail(models.indexOf(model));
       $('#models').append(row);
     }

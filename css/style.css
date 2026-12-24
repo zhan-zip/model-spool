@@ -112,9 +112,8 @@ body:has(.cover) canvas {
   .cover :where(.kicker, h1, #summary), .atlas > :not(#axis) { animation: rise .48s var(--ease) backwards; }
   .cover > div > h1 { animation-delay: .06s; }
   .cover #summary { animation-delay: .12s; }
-  #shortcuts a, #models button, .steps button { transition: transform .22s var(--ease), background-color .2s; }
+  #shortcuts a, .steps button { transition: transform .22s var(--ease), background-color .2s; }
   #shortcuts a:hover { transform: translateY(-4px); }
-  #models button:hover { transform: translateX(5px); }
   .steps button:active { transform: scale(.94); }
   #series.from-node[open], #series.from-node[open]::backdrop { transition-delay: .2s; }
   dialog, dialog::backdrop {
@@ -149,8 +148,7 @@ dialog::backdrop { background: #102d4055; backdrop-filter: blur(5px); }
 .close { position: absolute; top: 14px; right: 24px; font-size: 28px; }
 h2 { font-size: 38px; }
 #models { margin: 24px 0; min-height: min(280px, 36vh); }
-#models button { width: 100%; display: flex; align-items: center; gap: 24px; padding: 12px; font-size: 20px; }
-#models button:hover, #models button:focus-visible { background: #ffffff99; }
+#models button { transition: color .15s; width: 100%; display: flex; align-items: center; gap: 24px; padding: 12px; font-size: 20px; }
 #models span { margin-left: auto; }
 .steps, time, #vendor, #links { font-size: 16px; }
 .steps { padding-top: 18px; }
