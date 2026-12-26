@@ -217,6 +217,13 @@ function setupAtlas() {
     axis.append(button);
   });
 
+  // 切换内容时保留原焦点位置，条目变少时选中最后一项。
+  function replaceItems(container, items) {
+    const focused = [...container.children].indexOf(document.activeElement);
+    container.replaceChildren(...items);
+    if (focused >= 0) container.children[Math.min(focused, items.length - 1)]?.focus();
+  }
+
   function showSeries(index) {
     const direction = series.open ? Math.sign(index - groupIndex) : 0;
     groupIndex = (index + categories.length) % categories.length;
@@ -226,13 +233,12 @@ function setupAtlas() {
     axis.style.transform = `scale(1.5) translateX(${shift}px)`;
     $('#seriesTitle').textContent = group.name;
     $('#intro').textContent = group.desc;
-    $('#models').replaceChildren();
-    for (const model of group.models) {
+    replaceItems($('#models'), group.models.map(model => {
       const row = document.createElement('button');
       row.innerHTML = `<time>${model.date}</time> ${model.title}<span>→</span>`;
       row.onclick = () => showDetail(models.indexOf(model));
-      $('#models').append(row);
-    }
+      return row;
+    }));
     series.style.backgroundImage = `url(${group.models[0].image})`;
     if (!series.open) series.showModal();
     stagger(series.querySelectorAll('h2, #intro, #models button'), direction,
@@ -249,9 +255,14 @@ function setupAtlas() {
     $('#title').textContent = model.title;
     $('#specs').innerHTML = model.specs.map(text => `<span>${text}</span>`).join('');
     $('#description').textContent = model.desc;
-    $('#links').innerHTML = group.links.map(link =>
-      `<a href="${link.url}" target="_blank" rel="noopener">${link.label}</a>`
-    ).join('');
+    replaceItems($('#links'), group.links.map(link => {
+      const anchor = document.createElement('a');
+      anchor.href = link.url;
+      anchor.textContent = link.label;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener';
+      return anchor;
+    }));
     $('#position').textContent = `${modelIndex + 1} / ${models.length}`;
     if (!detail.open) detail.showModal();
     stagger(detail.querySelectorAll('p, h2, #specs, #links'), direction);
