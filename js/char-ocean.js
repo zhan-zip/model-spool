@@ -1,40 +1,27 @@
-/*
- * 字符海洋背景 —— Canvas 2D 动画
- * 鱼形参数（halfWidth 曲线、鳍三角、分区字符梯度 :;t%SX8#@、行波摆尾）移植自
- * jiezi1234/character-ocean（其引擎改编自 stackedlol/ascii-sharks），经作者确认用于课程作业。
- * 巡游路径、群游模拟、波浪场、涟漪与页面集成为本项目独立实现。
- *
- * 结构：字符波浪场铺"水" + 分层巡游 + 小鲨群游+ 鼠标涟漪。
- * 性能：O(1) 解析采样（脊柱行波近似为解析偏移）+ 分桶批绘；限帧 30fps；切页暂停。
- * 无障碍：prefers-reduced-motion 时只渲染一帧静帧。
- */
 (function () {
   const canvas = document.getElementById('oceanCanvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  /* ===== 配置（颜色与页面 token 同源的灰蓝色系） ===== */
-  const WAVE_CELL = 30;                  // 波场网格边长（px）
-  const FISH_CELL = 8;                  // 鱼层网格边长（px）
-  const DT_STEP = 1 / 30;                // 模拟步长（30fps）
-  const DT_MAX = 0.1;                    // 单帧时间上限，防切页后跳变
-  const INK = '64, 78, 91';              // 页面文字灰蓝（用于波场/涟漪）
-  const FISH_INK = '4, 38, 61';         // 鱼身墨蓝（比页面主色深一档，与网页内容区分）
-  const FISH_EDGE = '11, 78, 105';      // 鱼轮廓描边：强调蓝
-  const ACCENT = '157, 76, 38';         // 暖棕点缀（虎纹斑纹色）
+  const WAVE_CELL = 30;  // 水面采样间距（像素）
+  const FISH_CELL = 8;  // 鱼身采样间距（像素）
+  const DT_STEP = 1 / 30;  // 目标帧率为每秒 30 帧
+  const DT_MAX = 0.1;  // 限制单帧时间差，避免恢复时跳跃
+  const INK = '64, 78, 91';
+  const FISH_INK = '4, 38, 61';
+  const FISH_EDGE = '11, 78, 105';
+  const ACCENT = '157, 76, 38';
 
-  // 移植自 character-ocean 的字符梯度
   const SKIN_RAMP = ':;t%SX8#@';
   const FIN_GLYPHS = '%XtS';
   const RIDGE_GLYPHS = '@8%';
   const EDGE_HEAVY = ':;';
   const EDGE_LIGHT = '.,`\'';
   const MARK_GLYPHS = '#%@';
-  const FISH_ALPHAS = [0.62, 0.76, 0.88, 0.95, 1.0];   // 全线再加深一档：铅字实墨
+  const FISH_ALPHAS = [0.62, 0.76, 0.88, 0.95, 1.0];
   const ALPHA_LEVELS = FISH_ALPHAS.length;
 
-  /* ===== 画布尺寸 ===== */
   let wCols = 0, wRows = 0, fCols = 0, fRows = 0, W = 0, H = 0;
 
   function resize() {
@@ -52,7 +39,6 @@
     fRows = Math.ceil(H / FISH_CELL);
   }
 
-  /* ===== 工具（移植自 character-ocean math.ts 同名函数） ===== */
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
   function smoothstep(e0, e1, x) {
     const t = clamp((x - e0) / (e1 - e0), 0, 1);
@@ -67,7 +53,7 @@
     return !(neg && pos);
   }
 
-  /* ===== 鱼形参数（移植自 character-ocean SHAPES，s: 0 吻部 → 1 尾） ===== */
+  // 沿鱼身从头到尾，参数 s 从 0 增至 1。
   function classicHalfWidth(s) {
     if (s < 0.13) return 0.09 * Math.pow(Math.sin(((s / 0.13) * Math.PI) / 2), 0.95);
     if (s < 0.3) return 0.09 + 0.016 * smoothstep(0.13, 0.3, s);
@@ -99,12 +85,11 @@
     },
   };
 
-  // FLAG 分区
   const F_BODY = 1, F_FIN = 3, F_RIDGE = 4, F_EYE = 5, F_MARK = 6, F_EDGE = 8;
 
   const shark = { kind: 'tiger', speed: 55 };
   const atlas = !!document.querySelector('.atlas');
-  // 每条航线按屏宽设置体长、起点和游速，鱼尾完全离屏后再循环。
+  // 鱼尾离开画面后，从另一侧重新进入。
   const routes = [
     { size: .25, start: .89, level: .21, drift: .028 },
     { size: .23, start: .42, level: .76, drift: -.035 },
@@ -123,7 +108,7 @@
     fish.speed = 55;
   }
 
-  // 用沿鱼身的包围框预留尾摆和鱼鳍的空间。横向靠近时渐进分离，较大的鱼让得少。
+  // 按体长分配避让距离，较短的鱼移动更多。
   const fishes = [routes[0], routes[3], shark, ...school, routes[1], routes[2]];
   function separate(dt) {
     for (const fish of fishes) {
@@ -147,7 +132,7 @@
       }
     }
     for (const fish of fishes) {
-      // 用短时间平滑消除方向改变时的跳动，离屏循环后重新定位。
+      // 平滑避让位移，离屏循环时重置位置。
       if (dt && Math.abs(fish.x - fish.lastX) < W / 2) {
         fish.cy = fish.lastY + (fish.cy - fish.lastY) * (1 - Math.exp(-6 * dt));
       }
@@ -164,7 +149,7 @@
       const x = W * (1.12 - (time * .065 + .88 - fish.offset) % 1.28);
       const phase = time * .65 - fish.offset * 8;
       const y = H * (.62 + fish.lane + .033 * Math.sin(phase));
-      // 邻近鼠标时只向侧面缓慢让行，不反向倒游。
+      // 鼠标只影响纵向偏移。
       const distance = Math.hypot(x - mouse.x, y - mouse.y);
       const avoid = mouse.active ? 65 * (1 - smoothstep(0, 155, distance)) : 0;
       const target = (fish.lane < 0 ? -1 : 1) * avoid;
@@ -174,7 +159,7 @@
     }
   }
 
-  /* ===== 鼠标与涟漪 ===== */
+  // 鼠标与涟漪
   const mouse = { x: 0, y: 0, active: false };
   const ripples = [];
 
@@ -200,7 +185,7 @@
     }
   }
 
-  /* ===== 波浪场 ===== */
+  // 水面波动
   function waveValue(px, py, time) {
     const v = Math.sin(px * 0.011 + time * 0.5) * 0.5
             + Math.sin(py * 0.013 - time * 0.32) * 0.3
@@ -208,22 +193,20 @@
     return (v + 1) / 2;
   }
 
-  /* ===== 鱼形采样（移植自 character-ocean sampleShark 分区逻辑）
-     解析投影 O(1)：行波偏移近似为法向解析函数（非逐段脊柱） ===== */
+  // 鱼身轮廓采样
 
   const hit = { flag: 0, shade: 0 };
 
   function sampleFish(px, py, sh) {
     const shape = SHAPES[sh.kind];
     const L = sh.len;
-    // 局部坐标沿体轴由吻部指向尾部
     const cos = Math.cos(sh.angle), sin = Math.sin(sh.angle);
     const dx = px - sh.x, dy = py - sh.y;
-    const lx = -(dx * cos + dy * sin);       // 头在行进方向，向尾部为正
+    const lx = -(dx * cos + dy * sin);  // 以鱼头为原点，朝鱼尾为正方向。
     if (lx < 0 || lx > L) return false;
     const ly0 = -dx * sin + dy * cos;
 
-    // 行波：法向解析偏移（移植 character-ocean 行波公式）
+    // 沿体轴增加摆幅，模拟摆尾。
     const s0 = clamp(lx / (L * 0.93), 0, 1);
     const amp = L * 0.05 * (0.1 + 0.9 * Math.pow(s0, 1.8)) * clamp(sh.speed / 60, 0.5, 1.4);
     const off = amp * Math.sin(sh.phase - s0 * 5.2);
@@ -235,7 +218,7 @@
 
     if (a <= w) {
       const across = a / (w || 1);
-      // 光照从左上：法向（垂直于体轴）乘所在侧符号
+      // 根据法线方向计算左上方光照。
       const nx = -Math.sin(sh.angle) * side, ny = Math.cos(sh.angle) * side;
       const facing = (-nx * 0.6 - ny * 0.8) * across;
       let shade = 0.58 - across * across * 0.42 + facing * 0.26;
@@ -247,15 +230,13 @@
       } else if (shape.eye && s > shape.eye[0] && s < shape.eye[1] && across > 0.6) {
         flag = F_EYE; shade = 0;
       } else if (across > 0.88) {
-        // 轮廓描边：紧贴边缘一圈用强调蓝，勾出清晰外形
         hit.flag = F_EDGE; hit.shade = 0.55;
         return true;
       } else if (s > shape.gills[0] && s < shape.gills[1] && across > 0.58) {
         if (Math.floor(((s - shape.gills[0]) / (shape.gills[1] - shape.gills[0])) * 5) % 2 === 0) shade *= 0.45;
       } else if (s < 0.05) {
-        shade = Math.max(shade, 0.7);  // 苍白吻尖
+        shade = Math.max(shade, 0.7);
       } else if (sh.kind === 'tiger' && s > 0.2 && s < 0.9 && across < 0.85) {
-        // 虎纹：波动竖条
         const wobble = 0.35 * Math.sin(a * 25 / L + s * 5);
         const bar = Math.sin(s * Math.PI * 2 * 9 + wobble);
         if (bar > 0.65 - 0.5 * smoothstep(0.2, 0.42, s) + 0.4 * smoothstep(0.8, 0.9, s)) flag = F_MARK;
@@ -264,7 +245,7 @@
       return true;
     }
 
-    // 胸鳍（镰刀形凹后缘）
+    // 胸鳍
     const tip = L * shape.pectoral[3];
     const p = shape.pectoral;
     if (
@@ -275,7 +256,7 @@
       hit.shade = 0.38 + 0.22 * (1 - clamp(a / tip, 0, 1));
       return true;
     }
-    // 腹鳍 + 分叉尾鳍
+    // 腹鳍与尾鳍
     const v = shape.pelvic;
     if (
       inTriangle(lx, a, L * v[0], 0, L * v[1], 0, L * v[2], L * v[3]) ||
@@ -288,14 +269,13 @@
     return false;
   }
 
-  /* ===== 绘制（分桶批绘：同字符同档一次 setFillStyle）
-     深度分 5 档：屏幕上方（远）的鱼淡、下方（近）的鱼深，重叠时可区分 ===== */
+  // 按字符和颜色分组绘制，减少画笔状态切换。
   const DEPTH_LEVELS = 5;
   const DEPTH_STYLES = (function () {
     const all = SKIN_RAMP + FIN_GLYPHS + RIDGE_GLYPHS + EDGE_HEAVY + EDGE_LIGHT + MARK_GLYPHS;
     const levels = [];
     for (let d = 0; d < DEPTH_LEVELS; d++) {
-      const mul = 0.72 + d * 0.07;  // 保留远近层次
+      const mul = 0.72 + d * 0.07;
       const ink = {}, edge = {}, acc = {};
       for (const g of all) {
         if (ink[g]) continue;
@@ -311,7 +291,6 @@
   function drawWaves(time) {
     ctx.font = '15px "Courier New", monospace';
     const threshold = 0.38;
-    // 氛围底纹：极浅三档，若有若无，不抢鱼
     const waveAlphas = [0.07, 0.09, 0.11];
     for (let gy = 0; gy < wRows; gy++) {
       const py = gy * WAVE_CELL + WAVE_CELL / 2;
@@ -330,17 +309,15 @@
     const L = sh.len;
     const cos = Math.cos(sh.angle), sin = Math.sin(sh.angle);
 
-    // 头在行进方向前端：包围盒中心 = 头 + 向后 L/2
     const cx = sh.x - cos * L * 0.45, cy = sh.y - sin * L * 0.45;
     const r = L * 0.65;
     const gx0 = Math.max(0, Math.floor((cx - r) / FISH_CELL)), gx1 = Math.min(fCols - 1, Math.ceil((cx + r) / FISH_CELL));
     const gy0 = Math.max(0, Math.floor((cy - r) / FISH_CELL)), gy1 = Math.min(fRows - 1, Math.ceil((cy + r) / FISH_CELL));
 
-    // 深度档：屏幕下方（近处）的鱼更深
+    // 根据纵向位置调整鱼身明暗。
     const depthIdx = sh === shark ? DEPTH_LEVELS - 1 : clamp(Math.floor((sh.y / H) * DEPTH_LEVELS), 0, DEPTH_LEVELS - 1);
     const depthStyles = DEPTH_STYLES[depthIdx];
 
-    // 分桶：key = glyph + accent + alphaIdx → 收集格子坐标
     const buckets = {};
     for (let gy = gy0; gy <= gy1; gy++) {
       for (let gx = gx0; gx <= gx1; gx++) {
@@ -417,7 +394,6 @@
     }
   }
 
-  /* ===== 模拟与渲染 ===== */
   function render(time, dt = 0) {
     ctx.clearRect(0, 0, W, H);
     ctx.textAlign = 'center';
@@ -453,7 +429,7 @@
     drawRipples();
   }
 
-  // 只在达到绘制间隔时更新，避免高刷屏重复绘制同一帧。
+  // 达到绘制间隔后再更新画面。
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let last = 0, time = 0, frameId;
 

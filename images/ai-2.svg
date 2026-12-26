@@ -10,7 +10,6 @@
   </defs>
   <rect width="1600" height="900" fill="url(#bg)"/>
 
-  <!-- 像素大脑：方块拼出大脑轮廓，充满参数矩阵感（无圆圈无连线） -->
   <g fill="#5a7d9a" opacity="0.13">
     <g id="row" transform="translate(700,200)">
       <rect x="0" y="0" width="52" height="52"/><rect x="56" y="0" width="52" height="52"/><rect x="112" y="0" width="52" height="52"/>
@@ -23,7 +22,6 @@
     <use href="#row" y="290" x="-26"/>
     <use href="#row" y="348" x="0"/>
   </g>
-  <!-- 脑内深浅变化：随机加深部分方块 -->
   <g fill="#404e5b" opacity="0.16">
     <rect x="752" y="200" width="52" height="52"/><rect x="920" y="258" width="52" height="52"/>
     <rect x="672" y="316" width="52" height="52"/><rect x="1000" y="374" width="52" height="52"/>
@@ -35,7 +33,6 @@
     <rect x="932" y="432" width="52" height="52"/><rect x="648" y="432" width="52" height="52"/>
   </g>
 
-  <!-- 两侧数据条：像素渐变列 -->
   <g fill="#5a7d9a">
     <rect x="300" y="260" width="26" height="26" opacity="0.14"/><rect x="300" y="292" width="26" height="26" opacity="0.2"/>
     <rect x="300" y="324" width="26" height="26" opacity="0.11"/><rect x="300" y="356" width="26" height="26" opacity="0.18"/>

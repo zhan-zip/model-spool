@@ -1,4 +1,4 @@
-// 本站收录的代表性模型，按系列和发布时间排列。
+// 各系列内按发布时间排列。
 const categories = [
   {
     name: 'DeepSeek', desc: '稀疏架构与推理',
@@ -172,7 +172,7 @@ const $ = selector => document.querySelector(selector);
 const models = categories.flatMap(group => group.models);
 const axis = $('#axis');
 
-// 只移动内容，保留按钮和键盘焦点。连续翻页时取消上一轮动效。
+// 连续翻页时取消上一轮动画，保留按钮焦点。
 function stagger(items, direction = 0, delay = 0) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   Array.from(items).forEach((item, i) => {
